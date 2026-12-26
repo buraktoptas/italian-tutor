@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Italian Tutor</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/styles.css"
+    >
+</head>
+
+<body>
+    <main class="app">
+        <header class="header">
+            <h1>Italian Tutor</h1>
+            <p>Il tuo assistente personale di italiano</p>
+        </header>
+        <nav class="main-nav" aria-label="Navigazione">
+    <a
+        href="/"
+        class="active"
+        aria-current="page"
+    >
+        Conversazione
+    </a>
+
+    <a href="/static/history.html">
+        Cronologia
+    </a>
+</nav>
+
+        <section class="conversation-panel">
+            <span class="mode">
+                Conversazione libera
+            </span>
+
+            <div
+                id="voice-indicator"
+                class="voice-indicator"
+                aria-hidden="true"
+            >
+                <div class="wave">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <h2 id="status" aria-live="polite">
+                Pronto per parlare
+            </h2>
+
+            <p class="hint">
+                Parla naturalmente, senza premere
+                un pulsante ogni volta.
+            </p>
+
+            <div id="timer" class="timer">
+                00:00
+            </div>
+
+            <div class="controls">
+                <button id="start-button">
+                    Inizia conversazione
+                </button>
+
+                <button id="stop-button" disabled>
+                    Termina conversazione
+                </button>
+            </div>
+
+            <p id="usage" class="usage"></p>
+        </section>
+
+        <section class="quota-panel">
+            <h2>Utilizzo API</h2>
+
+            <p
+                id="quota-status"
+                class="quota-status"
+                aria-live="polite"
+            >
+                Caricamento...
+            </p>
+
+            <div class="quota-grid">
+                <div class="quota-item">
+                    <span>
+                        Tempo rimanente nella sessione
+                    </span>
+                    <strong id="remaining-session">
+                        —
+                    </strong>
+                </div>
+
+                <div class="quota-item">
+                    <span>
+                        Richieste disponibili oggi (stima)
+                    </span>
+                    <strong id="remaining-requests">
+                        —
+                    </strong>
+                </div>
+
+                <div class="quota-item">
+                    <span>
+                        Token audio/min (stima)
+                    </span>
+                    <strong id="audio-tpm">
+                        —
+                    </strong>
+                </div>
+
+                <div class="quota-item">
+                    <span>
+                        Conversazione di oggi
+                    </span>
+                    <strong id="daily-conversation">
+                        —
+                    </strong>
+                </div>
+            </div>
+
+            <div class="quota-progress">
+                <label
+                    id="tpm-label"
+                    for="tpm-progress"
+                >
+                    Utilizzo token audio stimato
+                </label>
+
+                <progress
+                    id="tpm-progress"
+                    value="0"
+                    max="100"
+                ></progress>
+            </div>
+
+            <div class="quota-progress">
+                <label
+                    id="rpd-label"
+                    for="rpd-progress"
+                >
+                    Richieste giornaliere registrate
+                </label>
+
+                <progress
+                    id="rpd-progress"
+                    value="0"
+                    max="100"
+                ></progress>
+            </div>
+
+            <div class="quota-progress">
+                <label
+                    id="goal-label"
+                    for="goal-progress"
+                >
+                    Obiettivo giornaliero
+                </label>
+
+                <progress
+                    id="goal-progress"
+                    value="0"
+                    max="100"
+                ></progress>
+            </div>
+
+            <p
+                id="daily-capacity"
+                class="quota-note"
+            ></p>
+
+            <p class="quota-note">
+                Le stime si basano sull'utilizzo registrato
+                dall'app e non rappresentano il saldo
+                ufficiale delle quote Google.
+            </p>
+        </section>
+
+        <section class="transcript-panel">
+            <h2>Trascrizione in tempo reale</h2>
+
+            <div
+                id="transcript"
+                class="transcript"
+            ></div>
+        </section>
+
+        <footer>
+            Italian Tutor · Versione di sviluppo
+        </footer>
+    </main>
+
+    <script
+        type="module"
+        src="/static/app.js"
+    ></script>
+</body>
+</html>

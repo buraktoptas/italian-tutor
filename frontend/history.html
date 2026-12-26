@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Cronologia - Italian Tutor</title>
+
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="stylesheet" href="/static/history.css">
+</head>
+
+<body>
+    <main class="app">
+        <header>
+            <h1>Italian Tutor</h1>
+            <p>Il tuo assistente personale di italiano</p>
+        </header>
+
+        <nav class="main-nav" aria-label="Navigazione">
+            <a href="/">Conversazione</a>
+
+            <a
+                href="/static/history.html"
+                class="active"
+                aria-current="page"
+            >
+                Cronologia
+            </a>
+        </nav>
+
+        <section class="history-panel">
+            <div class="history-heading">
+                <h2>Le tue conversazioni</h2>
+
+                <button id="refresh-button" type="button">
+                    Aggiorna
+                </button>
+            </div>
+
+            <div class="history-stats">
+                <div class="history-stat">
+                    <span>Sessioni</span>
+                    <strong id="total-sessions">—</strong>
+                </div>
+
+                <div class="history-stat">
+                    <span>Tempo totale</span>
+                    <strong id="total-duration">—</strong>
+                </div>
+
+                <div class="history-stat">
+                    <span>Durata media</span>
+                    <strong id="average-duration">—</strong>
+                </div>
+            </div>
+
+            <p id="history-status" role="status">
+                Caricamento...
+            </p>
+
+            <div id="session-list"></div>
+        </section>
+
+        <footer>
+            Italian Tutor · Versione di sviluppo
+        </footer>
+    </main>
+
+    <script
+        type="module"
+        src="/static/history.js"
+    ></script>
+</body>
+</html>
