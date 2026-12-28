@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Piano giornaliero - Italian Tutor</title>
+
+    <link rel="stylesheet"
+          href="/static/daily.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <h1>Italian Tutor</h1>
+
+        <p>Il tuo assistente personale di italiano</p>
+
+        <nav>
+            <a href="/static/daily.html"
+               class="active">Oggi</a>
+
+            <a href="/">Conversazione</a>
+
+            <a href="/static/history.html">
+                Cronologia
+            </a>
+
+            <a href="/static/pronunciation.html">
+                Pronuncia
+            </a>
+
+            <a href="/static/lessons.html">
+                Lezioni
+            </a>
+
+            <a href="/static/vocabulary.html">
+                Vocabolario
+            </a>
+
+            <a href="/static/speaking.html">
+                Produzione orale
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-heading">
+            <div>
+                <p id="today-date"
+                   class="date-label"></p>
+
+                <h2>Il tuo piano di oggi</h2>
+
+                <p>
+                    Un percorso personalizzato basato
+                    sui tuoi progressi.
+                </p>
+            </div>
+
+            <button id="refresh-button">
+                Aggiorna
+            </button>
+        </section>
+
+        <p id="page-status"
+           role="status">
+            Caricamento del piano...
+        </p>
+
+        <div id="dashboard" hidden>
+            <section class="overview">
+                <div class="overview-progress">
+                    <div class="progress-ring"
+                         id="progress-ring">
+
+                        <div class="ring-inner">
+                            <strong id="progress-percentage">
+                                0%
+                            </strong>
+
+                            <span>Completato</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 id="progress-message">
+                            Il tuo allenamento
+                        </h3>
+
+                        <p id="completed-count"></p>
+
+                        <p id="next-task-message"></p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat">
+                        <span>Tempo previsto</span>
+                        <strong id="planned-minutes">—</strong>
+                    </div>
+
+                    <div class="stat">
+                        <span>Tempo residuo stimato</span>
+                        <strong id="remaining-minutes">—</strong>
+                    </div>
+
+                    <div class="stat">
+                        <span>Livello di conversazione</span>
+                        <strong id="conversation-level">—</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="activities">
+                <h2>Attività di oggi</h2>
+
+                <div id="task-list"
+                     class="task-list"></div>
+            </section>
+
+            <section id="warnings-panel"
+                     class="warnings"
+                     hidden>
+
+                <strong>Avvisi</strong>
+
+                <ul id="warnings-list"></ul>
+            </section>
+
+            <p class="footnote">
+                Il piano si aggiorna automaticamente
+                in base alle attività registrate.
+                I tempi indicati sono approssimativi.
+            </p>
+        </div>
+    </main>
+
+    <footer>
+        Italian Tutor · Versione di sviluppo
+    </footer>
+
+    <script type="module"
+            src="/static/daily.js"></script>
+</body>
+</html>

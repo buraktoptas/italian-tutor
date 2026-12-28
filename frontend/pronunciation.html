@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Pronuncia | Italian Tutor</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/pronunciation.css"
+    >
+</head>
+
+<body>
+    <header class="page-header">
+        <h1>Italian Tutor</h1>
+        <p>Il tuo assistente personale di italiano</p>
+
+        <nav class="main-nav" aria-label="Navigazione">
+            <a href="/">Conversazione</a>
+            <a href="/static/daily.html">Oggi</a>
+            <a href="/static/history.html">
+                Cronologia
+            </a>
+
+            <a
+                href="/static/pronunciation.html"
+                class="active"
+                aria-current="page"
+            >
+                Pronuncia
+            </a>
+            <a href="/static/lessons.html">
+                Lezioni
+            </a>
+            <a href="/static/vocabulary.html">
+                Vocabolario
+            </a>
+            <a href="/static/speaking.html">
+                Produzione orale
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-intro">
+            <h2>Allenamento della pronuncia</h2>
+
+            <p>
+                Ascolta, ripeti e migliora la tua
+                pronuncia italiana.
+            </p>
+        </section>
+
+        <section class="statistics">
+            <article class="stat-card">
+                <span>Registrazioni</span>
+                <strong id="practice-count">—</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Valutate</span>
+                <strong id="assessed-count">—</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Da valutare</span>
+                <strong id="pending-count">—</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Argomenti osservati</span>
+                <strong id="topic-count">—</strong>
+            </article>
+        </section>
+
+        <div class="practice-layout">
+            <section class="panel">
+                <h2>Nuovo esercizio</h2>
+                <div class="guided-training">
+    <h3>Allenamento guidato</h3>
+
+    <p class="muted small">
+        Esercitati con 5 parole selezionate
+        in base alle tue difficoltà.
+    </p>
+
+    <div class="button-row">
+        <button
+            id="guided-start"
+            class="button primary"
+        >
+            Inizia allenamento
+        </button>
+
+        <button
+            id="guided-cancel"
+            class="button secondary"
+            disabled
+        >
+            Annulla
+        </button>
+    </div>
+
+    <div id="guided-progress" hidden>
+        <p id="guided-status"></p>
+
+        <progress
+            id="guided-progress-bar"
+            max="5"
+            value="0"
+        ></progress>
+
+        <div id="guided-word-list"></div>
+    </div>
+</div>
+
+                <label for="reference-word">
+                    Parola o espressione
+                </label>
+
+                <input
+                    id="reference-word"
+                    type="text"
+                    list="suggested-words"
+                    maxlength="100"
+                    autocomplete="off"
+                    value="sbagliare"
+                >
+
+                <datalist id="suggested-words"></datalist>
+
+                <div id="word-display" class="word-display">
+                    sbagliare
+                </div>
+
+                <button
+                    id="listen-button"
+                    class="button secondary full-width"
+                >
+                    Ascolta la pronuncia
+                </button>
+
+                <p id="voice-status" class="muted small"></p>
+
+                <div class="recording-area">
+                    <div
+                        id="recording-indicator"
+                        class="recording-indicator"
+                    ></div>
+
+                    <div id="recording-timer" class="timer">
+                        00:00
+                    </div>
+
+                    <p
+                        id="recording-status"
+                        role="status"
+                    >
+                        Pronto per registrare
+                    </p>
+
+                    <div class="button-row">
+                        <button
+                            id="record-button"
+                            class="button primary"
+                        >
+                            Registra
+                        </button>
+
+                        <button
+                            id="stop-button"
+                            class="button danger"
+                            disabled
+                        >
+                            Ferma
+                        </button>
+                    </div>
+                </div>
+
+                <div id="preview-section" hidden>
+                    <h3>La tua registrazione</h3>
+
+                    <audio
+                        id="recording-preview"
+                        controls
+                    ></audio>
+
+                    <div class="button-row">
+                        <button
+                            id="save-button"
+                            class="button primary"
+                        >
+                            Salva registrazione
+                        </button>
+
+                        <button
+                            id="discard-button"
+                            class="button secondary"
+                        >
+                            Ripeti
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2>Pronuncia personalizzata</h2>
+
+                <p class="muted">
+                    Parole selezionate in base alle
+                    tue valutazioni precedenti.
+                </p>
+
+                <div id="memory-topics">
+                    Caricamento...
+                </div>
+            </section>
+        </div>
+
+        <section class="panel">
+            <div class="section-header">
+                <div>
+                    <h2>Le tue registrazioni</h2>
+
+                    <p class="muted">
+                        Seleziona fino a 5 registrazioni
+                        per la valutazione.
+                    </p>
+                </div>
+
+                <button
+                    id="refresh-button"
+                    class="button secondary"
+                >
+                    Aggiorna
+                </button>
+            </div>
+
+            <div class="batch-toolbar">
+                <span id="selection-count">
+                    0 / 5 selezionate
+                </span>
+
+                <button
+                    id="clear-selection-button"
+                    class="button secondary"
+                    disabled
+                >
+                    Deseleziona
+                </button>
+
+                <button
+                    id="review-button"
+                    class="button primary"
+                    disabled
+                >
+                    Valuta
+                </button>
+            </div>
+
+            <p
+                id="action-status"
+                role="status"
+            ></p>
+
+            <div id="attempt-list"></div>
+        </section>
+
+        <section
+            id="results-section"
+            class="panel"
+            hidden
+        >
+            <h2>Risultati della valutazione</h2>
+
+            <p id="review-usage" class="muted"></p>
+
+            <div id="review-results"></div>
+        </section>
+    </main>
+
+    <footer>
+        Italian Tutor
+    </footer>
+
+    <script
+        type="module"
+        src="/static/pronunciation.js"
+    ></script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Lezioni | Italian Tutor</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/pronunciation.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/static/lessons.css"
+    >
+</head>
+
+<body>
+    <header class="page-header">
+        <h1>Italian Tutor</h1>
+        <p>Il tuo assistente personale di italiano</p>
+
+        <nav class="main-nav" aria-label="Navigazione">
+            <a href="/">Conversazione</a>
+            <a href="/static/daily.html">Oggi</a>
+            <a href="/static/history.html">
+                Cronologia
+            </a>
+
+            <a href="/static/pronunciation.html">
+                Pronuncia
+            </a>
+
+            <a
+                href="/static/lessons.html"
+                class="active"
+                aria-current="page"
+            >
+                Lezioni
+            </a>
+            <a href="/static/vocabulary.html">
+                Vocabolario
+            </a>
+            <a href="/static/speaking.html">
+                Produzione orale
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-intro">
+            <h2>Lezioni di italiano</h2>
+
+            <p>
+                Studia, esercitati e approfondisci
+                gli argomenti più utili per te.
+            </p>
+        </section>
+
+        <p
+            id="page-status"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+        <fieldset id="lesson-workspace">
+            <section class="statistics">
+                <article class="stat-card">
+                    <span>Argomenti</span>
+                    <strong id="topic-count">—</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span>Lezioni disponibili</span>
+                    <strong id="saved-count">—</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span>Livello di conversazione</span>
+                    <strong id="conversation-level">—</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span>Argomenti consigliati</span>
+                    <strong id="recommended-count">—</strong>
+                </article>
+            </section>
+
+            <section class="panel">
+                <h2>Consigliate per te</h2>
+
+                <div id="recommended-topics"></div>
+            </section>
+
+            <section class="panel">
+                <h2>Tutti gli argomenti</h2>
+
+                <div class="lesson-filters">
+                    <input
+                        id="topic-search"
+                        type="text"
+                        placeholder="Cerca un argomento..."
+                        aria-label="Cerca un argomento"
+                    >
+
+                    <select id="group-filter">
+                        <option value="">
+                            Tutte le categorie
+                        </option>
+                    </select>
+
+                    <select id="level-filter">
+                        <option value="">
+                            Tutti i livelli
+                        </option>
+                        <option value="A1">A1</option>
+                        <option value="A2">A2</option>
+                        <option value="B1">B1</option>
+                        <option value="B2">B2</option>
+                        <option value="C1">C1</option>
+                        <option value="C2">C2</option>
+                    </select>
+                </div>
+
+                <label class="saved-filter">
+                    <input
+                        id="saved-only"
+                        type="checkbox"
+                    >
+
+                    Solo lezioni disponibili
+                </label>
+
+                <p id="filtered-count" class="muted small"></p>
+
+                <div id="topic-list"></div>
+            </section>
+
+            <section
+                id="lesson-view"
+                class="panel"
+                hidden
+            >
+                <div class="section-header">
+                    <div>
+                        <h2 id="lesson-title"></h2>
+
+                        <p
+                            id="lesson-subtitle"
+                            class="muted"
+                        ></p>
+                    </div>
+
+                    <button
+                        id="close-lesson"
+                        class="button secondary"
+                    >
+                        Chiudi
+                    </button>
+                </div>
+
+                <p
+                    id="lesson-info"
+                    class="muted small"
+                ></p>
+
+                <div class="lesson-toolbar">
+                    <label for="lesson-version">
+                        Versione
+                    </label>
+
+                    <select id="lesson-version"></select>
+
+                    <button
+                        id="regenerate-lesson"
+                        class="button secondary"
+                    >
+                        Genera nuova versione
+                    </button>
+                </div>
+
+                <div id="lesson-content"></div>
+
+                <section class="exercise-section">
+                    <h2>Esercizi</h2>
+
+                    <div id="exercise-progress"></div>
+
+                    <div id="exercise-list"></div>
+                </section>
+            </section>
+        </fieldset>
+    </main>
+
+    <footer>
+        Italian Tutor
+    </footer>
+
+    <script
+        type="module"
+        src="/static/lessons.js"
+    ></script>
+</body>
+</html>

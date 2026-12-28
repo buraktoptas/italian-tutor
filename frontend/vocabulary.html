@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Vocabolario | Italian Tutor</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/pronunciation.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/static/vocabulary.css"
+    >
+</head>
+
+<body>
+    <header class="page-header">
+        <h1>Italian Tutor</h1>
+        <p>Il tuo assistente personale di italiano</p>
+
+        <nav class="main-nav" aria-label="Navigazione">
+            <a href="/">Conversazione</a>
+
+            <a href="/static/history.html">
+                Cronologia
+            </a>
+
+            <a href="/static/pronunciation.html">
+                Pronuncia
+            </a>
+
+            <a href="/static/lessons.html">
+                Lezioni
+            </a>
+
+            <a
+                href="/static/vocabulary.html"
+                class="active"
+                aria-current="page"
+            >
+                Vocabolario
+            </a>
+            <a href="/static/speaking.html">
+                Produzione orale
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-intro">
+            <h2>Il mio vocabolario</h2>
+
+            <p>
+                Impara e ripassa le espressioni
+                delle tue conversazioni.
+            </p>
+        </section>
+
+        <p id="page-status" role="status"></p>
+
+        <fieldset id="vocabulary-workspace">
+            <section class="statistics">
+                <article class="stat-card">
+                    <span>Espressioni</span>
+                    <strong id="total-cards">—</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span>Nuove</span>
+                    <strong id="new-cards">—</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span>Da ripassare</span>
+                    <strong id="due-cards">—</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span>Ripassi programmati</span>
+                    <strong id="scheduled-cards">—</strong>
+                </article>
+            </section>
+
+            <section class="panel">
+                <div class="section-header">
+                    <div>
+                        <h2>Ripasso quotidiano</h2>
+
+                        <p id="available-count" class="muted">
+                            Caricamento...
+                        </p>
+                    </div>
+
+                    <button
+                        id="start-review"
+                        class="button primary"
+                    >
+                        Inizia ripasso
+                    </button>
+                </div>
+
+                <div id="review-area" hidden>
+                    <div class="review-progress">
+                        <span id="review-position"></span>
+
+                        <progress
+                            id="review-progress"
+                            max="1"
+                            value="0"
+                        ></progress>
+                    </div>
+
+                    <div class="flashcard">
+                        <p id="flashcard-status"></p>
+
+                        <h2 id="flashcard-word"></h2>
+
+                        <button
+                            id="listen-word"
+                            class="button secondary"
+                        >
+                            Ascolta
+                        </button>
+
+                        <div id="flashcard-answer" hidden>
+                            <div id="flashcard-meanings"></div>
+
+                            <div id="flashcard-examples"></div>
+                        </div>
+                    </div>
+
+                    <button
+                        id="reveal-answer"
+                        class="button primary full-width"
+                    >
+                        Mostra significato
+                    </button>
+
+                    <div id="rating-buttons" hidden>
+                        <p>Quanto bene ricordavi?</p>
+
+                        <div class="rating-grid">
+                            <button
+                                data-rating="again"
+                                class="button rating-again"
+                            >
+                                Non ricordavo
+                            </button>
+
+                            <button
+                                data-rating="hard"
+                                class="button rating-hard"
+                            >
+                                Difficile
+                            </button>
+
+                            <button
+                                data-rating="good"
+                                class="button rating-good"
+                            >
+                                Bene
+                            </button>
+
+                            <button
+                                data-rating="easy"
+                                class="button rating-easy"
+                            >
+                                Facile
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="review-feedback"></p>
+
+                    <button
+                        id="stop-review"
+                        class="button secondary"
+                    >
+                        Termina ripasso
+                    </button>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="section-header">
+                    <h2>Le tue espressioni</h2>
+
+                    <button
+                        id="refresh-button"
+                        class="button secondary"
+                    >
+                        Aggiorna
+                    </button>
+                </div>
+
+                <div class="vocabulary-filters">
+                    <input
+                        id="word-search"
+                        type="text"
+                        placeholder="Cerca italiano o turco..."
+                        aria-label="Cerca una parola"
+                    >
+
+                    <select id="status-filter">
+                        <option value="">
+                            Tutte
+                        </option>
+
+                        <option value="new">
+                            Nuove
+                        </option>
+
+                        <option value="due">
+                            Da ripassare
+                        </option>
+
+                        <option value="scheduled">
+                            Programmate
+                        </option>
+                    </select>
+                </div>
+
+                <div id="word-list"></div>
+            </section>
+
+            <section
+                id="detail-section"
+                class="panel"
+                hidden
+            >
+                <div class="section-header">
+                    <h2 id="detail-title"></h2>
+
+                    <button
+                        id="close-details"
+                        class="button secondary"
+                    >
+                        Chiudi
+                    </button>
+                </div>
+
+                <div id="detail-content"></div>
+            </section>
+        </fieldset>
+    </main>
+
+    <footer>
+        Italian Tutor
+    </footer>
+
+    <script
+        type="module"
+        src="/static/vocabulary.js"
+    ></script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+:root {
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+    background: #f1f5f9;
+
+    --primary: #2563eb;
+    --border: #e2e8f0;
+    --muted: #64748b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 24px;
+    text-align: center;
+}
+
+.site-header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.site-header p {
+    color: var(--muted);
+    margin: 8px 0 20px;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+nav a {
+    padding: 9px 14px;
+    text-decoration: none;
+    color: #475569;
+    border-radius: 8px;
+}
+
+nav a.active {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+main {
+    max-width: 1000px;
+    padding: 24px;
+    margin: 0 auto;
+}
+
+.page-heading {
+    margin-bottom: 24px;
+}
+
+.page-heading h2 {
+    margin-bottom: 8px;
+    font-size: 28px;
+}
+
+.page-heading p {
+    color: var(--muted);
+}
+
+.mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.mode-card {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    gap: 10px;
+    padding: 22px;
+    background: #fff;
+    border: 2px solid var(--border);
+    color: #1e293b;
+}
+
+.mode-card strong {
+    font-size: 19px;
+}
+
+.mode-card span {
+    font-weight: normal;
+    color: var(--muted);
+}
+
+.mode-card.active {
+    background: #eff6ff;
+    border-color: var(--primary);
+}
+
+.panel {
+    padding: 24px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 14px;
+    margin-bottom: 24px;
+}
+
+.panel h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.section-header h2 {
+    margin: 0;
+}
+
+.task-text {
+    padding: 24px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 23px;
+    line-height: 1.6;
+    margin: 18px 0;
+}
+
+.recording-area {
+    text-align: center;
+    padding: 28px 0;
+}
+
+.timer {
+    font-size: 46px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+button {
+    border: 0;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+button.secondary {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid var(--border);
+}
+
+button.danger {
+    background: #dc2626;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+audio {
+    width: 100%;
+    margin: 12px 0;
+}
+
+.score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.score-card {
+    padding: 16px 10px;
+    border-radius: 10px;
+    background: #f0f7ff;
+    text-align: center;
+}
+
+.score-card strong {
+    display: block;
+    font-size: 25px;
+    margin-top: 8px;
+}
+
+.result-block {
+    margin: 20px 0;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 8px;
+    line-height: 1.6;
+}
+
+.result-block h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+
+.result-block p {
+    margin: 6px 0;
+    overflow-wrap: anywhere;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.history-item:last-child {
+    border-bottom: 0;
+}
+
+.history-item strong {
+    display: block;
+    line-height: 1.5;
+}
+
+.history-item p {
+    margin: 6px 0;
+}
+
+footer {
+    color: var(--muted);
+    text-align: center;
+    font-size: 13px;
+    padding: 24px;
+}
+
+@media (max-width: 600px) {
+    main {
+        padding: 16px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .mode-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .history-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .task-text {
+        padding: 16px;
+        font-size: 20px;
+    }
+}

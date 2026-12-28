@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Produzione orale - Italian Tutor</title>
+
+    <link rel="stylesheet"
+          href="/static/speaking.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <h1>Italian Tutor</h1>
+        <p>Il tuo assistente personale di italiano</p>
+
+        <nav>
+            <a href="/">Conversazione</a>
+            <a href="/static/daily.html">Oggi</a>
+            <a href="/static/history.html">Cronologia</a>
+            <a href="/static/pronunciation.html">Pronuncia</a>
+            <a href="/static/lessons.html">Lezioni</a>
+            <a href="/static/vocabulary.html">Vocabolario</a>
+            <a href="/static/speaking.html"
+               class="active">Produzione orale</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-heading">
+            <h2>Produzione orale</h2>
+
+            <p>
+                Migliora la fluidità, il ritmo e la capacità
+                di esprimerti spontaneamente.
+            </p>
+        </section>
+
+        <section class="mode-grid">
+            <button type="button"
+                    class="mode-card active"
+                    data-mode="shadowing">
+
+                <strong>Shadowing</strong>
+
+                <span>
+                    Ascolta e ripeti una frase italiana.
+                </span>
+            </button>
+
+            <button type="button"
+                    class="mode-card"
+                    data-mode="oral_response">
+
+                <strong>Risposta libera</strong>
+
+                <span>
+                    Rispondi a una domanda in italiano.
+                </span>
+            </button>
+        </section>
+
+        <section class="panel">
+            <div class="section-header">
+                <h2 id="exercise-title">Shadowing</h2>
+
+                <button id="next-task"
+                        class="secondary">
+                    Cambia esercizio
+                </button>
+            </div>
+
+            <p id="instruction"></p>
+
+            <div id="task-text"
+                 class="task-text"></div>
+
+            <button id="listen-task"
+                    class="secondary">
+                Ascolta
+            </button>
+
+            <div class="recording-area">
+                <div id="timer"
+                     class="timer">
+                    00:00
+                </div>
+
+                <p id="status"
+                   role="status">
+                    Pronto per registrare
+                </p>
+
+                <p id="duration-limit"
+                   class="muted"></p>
+
+                <div class="actions">
+                    <button id="record-button">
+                        Registra
+                    </button>
+
+                    <button id="stop-button"
+                            class="danger"
+                            disabled>
+                        Ferma
+                    </button>
+                </div>
+            </div>
+
+            <audio id="audio-preview"
+                   controls
+                   hidden></audio>
+
+            <div class="actions">
+                <button id="save-button"
+                        disabled>
+                    Salva registrazione
+                </button>
+
+                <button id="discard-button"
+                        class="secondary"
+                        disabled>
+                    Elimina registrazione non salvata
+                </button>
+
+                <button id="review-button"
+                        disabled>
+                    Valuta con IA
+                </button>
+            </div>
+        </section>
+
+        <section id="result-panel"
+                 class="panel"
+                 hidden>
+
+            <h2>Risultato della valutazione</h2>
+
+            <div id="review-result"></div>
+        </section>
+
+        <section class="panel">
+            <div class="section-header">
+                <h2>Le tue registrazioni</h2>
+
+                <button id="refresh-history"
+                        class="secondary">
+                    Aggiorna
+                </button>
+            </div>
+
+            <div id="history-list"></div>
+        </section>
+    </main>
+
+    <footer>
+        Italian Tutor · Versione di sviluppo
+    </footer>
+
+    <script type="module"
+            src="/static/speaking.js"></script>
+</body>
+</html>
