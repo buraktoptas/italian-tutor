@@ -287,3 +287,40 @@ footer {
         font-size: 20px;
     }
 }
+.practice-source {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0 12px;
+}
+
+.practice-source label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.practice-source select {
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: white;
+    font-size: 14px;
+    color: #374151;
+}
+
+#suggestion-info {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    .practice-source {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .practice-source select {
+        width: 100%;
+    }
+}

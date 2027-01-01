@@ -73,6 +73,32 @@
                 </button>
             </div>
 
+            <div class="practice-source">
+                <label for="practice-source">
+                    Tipo di allenamento
+                </label>
+
+                <select id="practice-source">
+                    <option value="personal">
+                        Personalizzato
+                    </option>
+
+                    <option value="general">
+                        Generale
+                    </option>
+                </select>
+
+                <button id="refresh-suggestions"
+                        type="button"
+                        class="secondary">
+                    Aggiorna suggerimenti
+                </button>
+            </div>
+
+            <p id="suggestion-info"
+            class="muted"
+            aria-live="polite"></p>
+
             <p id="instruction"></p>
 
             <div id="task-text"

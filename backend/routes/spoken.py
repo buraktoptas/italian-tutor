@@ -43,7 +43,15 @@ from ..services.spoken_exercise_storage import (
 from ..services.spoken_review_service import (
     spoken_review_service,
 )
-
+from ..services.speaking_practice import (
+    speaking_practice,
+)
+from fastapi import (
+    APIRouter,
+    HTTPException,
+    Request,
+    Query,
+)
 
 router = APIRouter(
     prefix="/api/spoken",
@@ -359,3 +367,31 @@ def review_batch(
         raise_review_error(
             error
         )
+        
+@router.get("/suggestions")
+def get_suggestions(
+    exercise_type: SpokenExerciseType,
+    limit: int = Query(
+        default=8,
+        ge=1,
+        le=20,
+    ),
+):
+    try:
+        suggestions = (
+            speaking_practice.build_suggestions(
+                exercise_type=exercise_type,
+                limit=limit,
+            )
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error),
+        ) from error
+
+    return [
+        suggestion.model_dump(mode="json")
+        for suggestion in suggestions
+    ]

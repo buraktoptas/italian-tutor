@@ -75,6 +75,15 @@ const elements = {
 
     history: document.getElementById("history-list"),
     refresh: document.getElementById("refresh-history"),
+    source: document.getElementById("practice-source"),
+
+    refreshSuggestions: document.getElementById(
+        "refresh-suggestions"
+    ),
+
+    suggestionInfo: document.getElementById(
+        "suggestion-info"
+    ),
 };
 
 const modeButtons = [
@@ -92,6 +101,21 @@ let mode = requestedMode === "oral_response"
 let taskIndexes = {
     shadowing: 0,
     oral_response: 0,
+};
+
+let practiceSource = "personal";
+
+let personalSuggestions = {
+    shadowing: [],
+    oral_response: [],
+};
+
+let suggestionError = null;
+
+const SOURCE_LABELS = {
+    conversation_error: "Dalle tue conversazioni",
+    lesson: "Dalle tue lezioni",
+    vocabulary: "Dal tuo vocabolario",
 };
 
 let state = "idle";
@@ -124,31 +148,66 @@ function formatDuration(seconds) {
 }
 
 
-function getTaskText() {
-    return TASKS[mode][taskIndexes[mode]];
+function getPersonalSuggestion() {
+    if (practiceSource !== "personal") {
+        return null;
+    }
+
+    return personalSuggestions[mode][
+        taskIndexes[mode]
+    ] ?? null;
+}
+
+
+function getTaskCount() {
+    if (
+        practiceSource === "personal" &&
+        personalSuggestions[mode].length
+    ) {
+        return personalSuggestions[mode].length;
+    }
+
+    return TASKS[mode].length;
 }
 
 
 function getTask() {
+    const suggestion = getPersonalSuggestion();
+
+    if (suggestion) {
+        return {
+            ...suggestion.task,
+        };
+    }
+
+    const text = TASKS[mode][taskIndexes[mode]];
+
     if (mode === "shadowing") {
         return {
             exercise_type: mode,
             prompt_it: "Ascolta e ripeti la frase.",
             instruction_tr:
                 "Cümleyi dinle ve doğal bir şekilde tekrar et.",
-            reference_text_it: getTaskText(),
+            reference_text_it: text,
             topic_id: null,
         };
     }
 
     return {
         exercise_type: mode,
-        prompt_it: getTaskText(),
+        prompt_it: text,
         instruction_tr:
             "Soruyu doğal şekilde İtalyanca cevapla.",
         reference_text_it: null,
         topic_id: null,
     };
+}
+
+
+function getTaskText() {
+    const task = getTask();
+
+    return task.reference_text_it || task.prompt_it;
 }
 
 
@@ -190,6 +249,14 @@ async function request(path, options = {}) {
 function updateControls() {
     const busy = state !== "idle";
     const unsaved = recordingBlob !== null;
+
+    elements.source.disabled = busy || unsaved;
+
+    elements.refreshSuggestions.disabled = (
+        busy ||
+        unsaved ||
+        practiceSource !== "personal"
+    );
 
     for (const button of modeButtons) {
         button.disabled = busy || unsaved;
@@ -258,6 +325,31 @@ function renderTask() {
         : "Rispondi alla domanda usando frasi complete e naturali.";
 
     elements.taskText.textContent = getTaskText();
+
+    const suggestion = getPersonalSuggestion();
+
+    const position = (
+        `${taskIndexes[mode] + 1} / ${getTaskCount()}`
+    );
+
+    if (suggestion) {
+        const source = (
+            SOURCE_LABELS[suggestion.source]
+            ?? "Personalizzato"
+        );
+
+        elements.suggestionInfo.textContent =
+            `${source} · ${position} — ${suggestion.reason_tr}`;
+
+    } else if (practiceSource === "personal") {
+        elements.suggestionInfo.textContent =
+            suggestionError
+            ?? "Nessun suggerimento personalizzato. Esercizio generale.";
+
+    } else {
+        elements.suggestionInfo.textContent =
+            `Esercizio generale · ${position}`;
+    }
 
     elements.limit.textContent =
         `Durata massima: ${LIMITS[mode]} secondi`;
@@ -836,6 +928,9 @@ async function openAttempt(attemptId) {
             currentAttempt.task.prompt_it
         );
 
+        elements.suggestionInfo.textContent =
+            "Registrazione precedente";
+
         playSavedAttempt(currentAttempt);
 
         if (currentReview) {
@@ -938,18 +1033,95 @@ async function loadHistory() {
     }
 }
 
+async function refreshSuggestions() {
+    if (
+        state !== "idle" ||
+        recordingBlob ||
+        practiceSource !== "personal"
+    ) {
+        return;
+    }
+
+    state = "loading";
+
+    clearPreview();
+    clearResult();
+
+    setStatus("Caricamento dei suggerimenti...");
+    updateControls();
+
+    suggestionError = null;
+
+    try {
+        const suggestions = await request(
+            `/suggestions?exercise_type=${mode}&limit=8`
+        );
+
+        if (!Array.isArray(suggestions)) {
+            throw new Error("Risposta non valida");
+        }
+
+        personalSuggestions[mode] = suggestions;
+
+    } catch (error) {
+        console.error(error);
+
+        personalSuggestions[mode] = [];
+
+        suggestionError =
+            "Suggerimenti non disponibili. Esercizio generale.";
+
+    } finally {
+        taskIndexes[mode] = 0;
+
+        state = "idle";
+
+        renderTask();
+    }
+}
+
+
+async function changePracticeSource() {
+    if (state !== "idle" || recordingBlob) {
+        return;
+    }
+
+    practiceSource = elements.source.value;
+
+    taskIndexes[mode] = 0;
+    suggestionError = null;
+
+    clearPreview();
+    clearResult();
+
+    if (practiceSource === "personal") {
+        await refreshSuggestions();
+    } else {
+        renderTask();
+    }
+}
 
 async function changeMode(newMode) {
     if (state !== "idle" || recordingBlob) {
         return;
     }
 
+    if (mode === newMode) {
+        return;
+    }
+
     mode = newMode;
+
+    taskIndexes[mode] = 0;
 
     clearPreview();
     clearResult();
 
-    renderTask();
+    if (practiceSource === "personal") {
+        await refreshSuggestions();
+    } else {
+        renderTask();
+    }
 
     await loadHistory();
 }
@@ -962,7 +1134,9 @@ function nextTask() {
 
     taskIndexes[mode] = (
         taskIndexes[mode] + 1
-    ) % TASKS[mode].length;
+    ) % getTaskCount();
+
+    window.speechSynthesis?.cancel();
 
     clearPreview();
     clearResult();
@@ -977,6 +1151,16 @@ for (const button of modeButtons) {
         () => changeMode(button.dataset.mode)
     );
 }
+
+elements.source.addEventListener(
+    "change",
+    changePracticeSource
+);
+
+elements.refreshSuggestions.addEventListener(
+    "click",
+    refreshSuggestions
+);
 
 elements.next.addEventListener(
     "click",
@@ -1053,5 +1237,9 @@ window.addEventListener(
     }
 );
 
-renderTask();
-loadHistory();
+async function initialize() {
+    await refreshSuggestions();
+    await loadHistory();
+}
+
+void initialize();
