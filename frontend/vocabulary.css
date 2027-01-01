@@ -176,3 +176,169 @@
         font-size: 25px;
     }
 }
+#vocabulary-workspace [hidden] {
+    display: none !important;
+}
+
+.vocabulary-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.vocabulary-tabs button {
+    min-height: 44px;
+}
+
+.review-settings {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.review-settings select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+}
+
+#editor-section,
+#detail-section {
+    margin: 20px 0;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.word-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.word-form input:not([type="checkbox"]),
+.word-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+    font-size: 16px;
+}
+
+.word-form textarea {
+    resize: vertical;
+}
+
+.word-form label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.word-form input[readonly],
+.word-form textarea:disabled {
+    background: #edf0f4;
+    color: #64748b;
+}
+
+.word-form input[type="checkbox"] {
+    width: auto;
+    margin: 0 6px 0 0;
+    accent-color: var(--primary);
+}
+
+.favorite-label {
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+}
+
+.favorite-button {
+    color: #b45309;
+    font-size: 20px;
+    min-width: 44px;
+}
+
+.vocabulary-status.archived {
+    background: #e5e7eb;
+    color: #4b5563;
+}
+
+.vocabulary-info {
+    min-width: 0;
+}
+
+.vocabulary-actions button {
+    min-height: 40px;
+}
+
+.personal-note {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.source-observation {
+    padding: 12px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 8px 0;
+}
+
+.source-observation summary {
+    cursor: pointer;
+}
+
+#filtered-count {
+    font-size: 13px;
+}
+
+@media (max-width: 720px) {
+    #editor-section,
+    #detail-section {
+        padding: 12px;
+    }
+
+    .vocabulary-actions button {
+        min-height: 44px;
+    }
+
+    .vocabulary-filters input,
+    .vocabulary-filters select {
+        font-size: 16px;
+    }
+}
+#editor-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#editor-manual-toggle {
+    align-self: flex-start;
+}
+
+#editor-submit {
+    min-height: 44px;
+}
+
+.vocabulary-example {
+    background: white;
+    padding: 14px;
+    margin: 10px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.vocabulary-example p {
+    margin: 8px 0 0;
+}

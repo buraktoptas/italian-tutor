@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>I tuoi progressi - Italian Tutor</title>
+
+    <link rel="stylesheet"
+          href="/static/daily.css">
+
+    <link rel="stylesheet"
+          href="/static/progress.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <h1>Italian Tutor</h1>
+        <p>Il tuo assistente personale di italiano</p>
+
+        <nav>
+            <a href="/static/daily.html">Oggi</a>
+
+            <a href="/">Conversazione</a>
+
+            <a href="/static/history.html">Cronologia</a>
+
+            <a href="/static/pronunciation.html">Pronuncia</a>
+
+            <a href="/static/lessons.html">Lezioni</a>
+
+            <a href="/static/vocabulary.html">Vocabolario</a>
+
+            <a href="/static/speaking.html">Produzione orale</a>
+
+            <a href="/static/progress.html"
+               class="active">Progressi</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-heading">
+            <div>
+                <h2>I tuoi progressi</h2>
+
+                <p id="updated-at"></p>
+            </div>
+
+            <button id="refresh-button">
+                Aggiorna
+            </button>
+        </section>
+
+        <p id="status"
+           role="status">
+            Caricamento dei progressi...
+        </p>
+
+        <div id="dashboard" hidden>
+
+            <section id="overview"
+                     class="metric-grid"></section>
+
+            <section class="progress-panel">
+                <div class="section-header">
+                    <h2>Attività di studio</h2>
+
+                    <div class="period-selector">
+                        <button data-period="7"
+                                class="active">
+                            7 giorni
+                        </button>
+
+                        <button data-period="30">
+                            30 giorni
+                        </button>
+
+                        <button data-period="90">
+                            90 giorni
+                        </button>
+                    </div>
+                </div>
+
+                <div id="activity-metrics"
+                     class="metric-grid"></div>
+
+                <h3>Minuti di conversazione al giorno</h3>
+
+                <div id="activity-chart"
+                     class="chart-container"></div>
+
+                <p class="footnote">
+                    Obiettivo: 15 minuti di conversazione
+                    al giorno.
+                </p>
+
+                <details>
+                    <summary>Dettaglio giornaliero</summary>
+
+                    <div id="daily-activity-table"
+                         class="table-container"></div>
+                </details>
+            </section>
+
+            <section class="progress-panel">
+                <h2>Livello e competenze linguistiche</h2>
+
+                <div id="cefr-overall"></div>
+
+                <div id="skill-list"
+                     class="skill-grid"></div>
+
+                <p class="footnote">
+                    Le stime sono basate sulle conversazioni
+                    analizzate e non costituiscono
+                    una certificazione CEFR.
+                </p>
+            </section>
+
+            <section class="progress-panel">
+                <h2>Mappa di apprendimento</h2>
+
+                <div id="mastery-summary"></div>
+
+                <h3>Tendenze di apprendimento</h3>
+
+                <div id="trend-summary"
+                     class="metric-grid"></div>
+
+                <div class="filters">
+                    <input id="topic-search"
+                           type="search"
+                           placeholder="Cerca un argomento..."
+                           aria-label="Cerca un argomento">
+
+                    <select id="topic-status"
+                            aria-label="Stato dell'argomento">
+
+                        <option value="observed">
+                            Argomenti osservati
+                        </option>
+
+                        <option value="all">
+                            Tutti gli argomenti
+                        </option>
+
+                        <option value="not_observed">
+                            Non osservati
+                        </option>
+
+                        <option value="unconfirmed">
+                            Non confermati
+                        </option>
+
+                        <option value="insufficient_evidence">
+                            Evidenza insufficiente
+                        </option>
+
+                        <option value="needs_practice">
+                            Da esercitare
+                        </option>
+
+                        <option value="developing">
+                            In sviluppo
+                        </option>
+
+                        <option value="strong">
+                            Solidi
+                        </option>
+                    </select>
+
+                    <select id="topic-group"
+                            aria-label="Categoria">
+
+                        <option value="all">
+                            Tutte le categorie
+                        </option>
+                    </select>
+
+                    <select id="topic-level"
+                            aria-label="Livello CEFR">
+
+                        <option value="all">Tutti i livelli</option>
+                        <option value="A1">A1</option>
+                        <option value="A2">A2</option>
+                        <option value="B1">B1</option>
+                        <option value="B2">B2</option>
+                        <option value="C1">C1</option>
+                        <option value="C2">C2</option>
+                    </select>
+                </div>
+
+                <p id="topic-count"
+                   class="footnote"></p>
+
+                <div id="topic-list"></div>
+            </section>
+
+            <section class="progress-panel">
+                <h2>Pronuncia</h2>
+
+                <div id="pronunciation-metrics"
+                     class="metric-grid"></div>
+
+                <h3>Confronto delle registrazioni</h3>
+
+                <div id="pronunciation-table"
+                     class="table-container"></div>
+
+                <h3>Suoni da esercitare</h3>
+
+                <div id="pronunciation-topics"></div>
+
+                <p class="footnote">
+                    Le differenze di punteggio tra
+                    registrazioni sono indicative.
+                    Non rappresentano necessariamente
+                    un miglioramento o un peggioramento.
+                </p>
+
+                <a class="task-link"
+                   href="/static/pronunciation.html">
+                    Allenati
+                </a>
+            </section>
+
+            <section class="progress-panel">
+                <h2>Vocabolario</h2>
+
+                <div id="vocabulary-metrics"
+                     class="metric-grid"></div>
+
+                <a class="task-link"
+                   href="/static/vocabulary.html">
+                    Ripassa il vocabolario
+                </a>
+            </section>
+
+            <section class="progress-panel">
+                <h2>Produzione orale</h2>
+
+                <h3>Shadowing</h3>
+
+                <div id="shadowing-history"
+                     class="table-container"></div>
+
+                <h3>Risposta libera</h3>
+
+                <div id="oral-history"
+                     class="table-container"></div>
+
+                <p class="footnote">
+                    Ultime 20 valutazioni disponibili
+                    per ciascuna modalità.
+                </p>
+            </section>
+
+            <section id="warnings-panel"
+                     class="warnings"
+                     hidden>
+
+                <h3>Avvisi</h3>
+
+                <ul id="warnings-list"></ul>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        Italian Tutor · Versione di sviluppo
+    </footer>
+
+    <script type="module"
+            src="/static/progress.js"></script>
+</body>
+</html>

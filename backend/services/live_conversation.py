@@ -213,6 +213,7 @@ class LiveConversationService:
         session_storage.update_metadata(
             self.session_id,
             {
+                "recording_finalized": False,
                 "conversation_guidance": (
                     self.get_guidance_metadata()
                 ),
@@ -273,6 +274,13 @@ class LiveConversationService:
                         ),
                     },
                 )
+
+        session_storage.update_metadata(
+            self.session_id,
+            {
+                "recording_finalized": True,
+            },
+        )
 
     async def receive_from_browser(self, websocket, session):
         while True:

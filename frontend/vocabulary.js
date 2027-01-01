@@ -12,6 +12,12 @@ const elements = {
     scheduledCards: byId("scheduled-cards"),
     availableCount: byId("available-count"),
 
+    reviewTab: byId("review-tab"),
+    dictionaryTab: byId("dictionary-tab"),
+    reviewPanel: byId("review-panel"),
+    dictionaryPanel: byId("dictionary-panel"),
+
+    reviewMode: byId("review-mode"),
     startReview: byId("start-review"),
     stopReview: byId("stop-review"),
     reviewArea: byId("review-area"),
@@ -32,12 +38,33 @@ const elements = {
     refresh: byId("refresh-button"),
     search: byId("word-search"),
     filter: byId("status-filter"),
+    filteredCount: byId("filtered-count"),
     wordList: byId("word-list"),
+
+    addWord: byId("add-word"),
+    editorSection: byId("editor-section"),
+    editorTitle: byId("editor-title"),
+    wordForm: byId("word-form"),
+    editorExpression: byId("editor-expression"),
+    editorMeanings: byId("editor-meanings"),
+    editorExamples: byId("editor-examples"),
+    editorNotes: byId("editor-notes"),
+    editorFavorite: byId("editor-favorite"),
+
+    autoMeanings: byId("auto-meanings"),
+    autoExamples: byId("auto-examples"),
+    autoMeaningsLabel: byId("auto-meanings-label"),
+    autoExamplesLabel: byId("auto-examples-label"),
+
+    cancelEditor: byId("cancel-editor"),
 
     detailSection: byId("detail-section"),
     detailTitle: byId("detail-title"),
     detailContent: byId("detail-content"),
     closeDetails: byId("close-details"),
+    editorFields: byId("editor-fields"),
+    editorManualToggle: byId("editor-manual-toggle"),
+    editorSubmit: byId("editor-submit"),
 };
 
 
@@ -45,6 +72,7 @@ const STATUS_NAMES = {
     new: "Nuova",
     due: "Da ripassare",
     scheduled: "Programmata",
+    archived: "Archiviata",
 };
 
 const RATING_NAMES = {
@@ -56,33 +84,29 @@ const RATING_NAMES = {
 
 
 let cards = [];
-
 let summary = null;
 
 let queue = [];
-
 let total = 0;
-
 let completed = 0;
 
 let reviewing = false;
-
 let revealed = false;
-
 let busy = false;
 
 let pendingReview = null;
 
+let reviewMode = "it_tr";
+let currentDirection = "it_tr";
+
+let editingCard = null;
+let automaticCreate = true;
 
 // ---------------------------------------------------------
 // COMMON HELPERS
 // ---------------------------------------------------------
 
-function element(
-    tag,
-    text = null,
-    className = null
-) {
+function element(tag, text = null, className = null) {
     const node = document.createElement(tag);
 
     if (text !== null) {
@@ -105,11 +129,7 @@ function button(text, callback) {
     );
 
     node.type = "button";
-
-    node.addEventListener(
-        "click",
-        callback
-    );
+    node.addEventListener("click", callback);
 
     return node;
 }
@@ -130,9 +150,28 @@ function updateControls() {
         !summary?.available_cards
     );
 
-    elements.revealAnswer.hidden = revealed;
+    elements.dictionaryTab.disabled = reviewing;
+    elements.reviewMode.disabled = reviewing;
 
+    elements.revealAnswer.hidden = revealed;
     elements.ratingButtons.hidden = !revealed;
+
+    elements.listenWord.hidden = (
+        currentDirection === "tr_it" &&
+        !revealed
+    );
+
+    for (const item of elements.ratingButtons
+        .querySelectorAll("[data-rating]")) {
+
+        item.disabled = (
+            busy ||
+            (
+                pendingReview !== null &&
+                pendingReview.rating !== item.dataset.rating
+            )
+        );
+    }
 }
 
 
@@ -144,7 +183,6 @@ async function run(action) {
     busy = true;
 
     updateControls();
-
     setStatus("");
 
     try {
@@ -153,14 +191,16 @@ async function run(action) {
     } catch (error) {
         console.error(error);
 
-        setStatus(
-            error.message,
-            "error"
-        );
+        setStatus(error.message, "error");
 
         if (reviewing) {
             elements.reviewFeedback.textContent =
                 error.message;
+        } else {
+            elements.status.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest",
+            });
         }
 
     } finally {
@@ -192,20 +232,28 @@ async function request(path, options = {}) {
     }
 
     if (!response.ok) {
-        throw new Error(
-            typeof data.detail === "string"
-                ? data.detail
-                : `Errore HTTP ${response.status}`
-        );
+        let detail = `Errore HTTP ${response.status}`;
+
+        if (typeof data.detail === "string") {
+            detail = data.detail;
+
+        } else if (Array.isArray(data.detail)) {
+            detail = data.detail
+                .map((item) => item.msg)
+                .filter(Boolean)
+                .join("; ") || detail;
+        }
+
+        throw new Error(detail);
     }
 
     return data;
 }
 
 
-function post(path, payload) {
+function send(path, method, payload) {
     return request(path, {
-        method: "POST",
+        method,
         headers: {
             "Content-Type": "application/json",
         },
@@ -244,6 +292,46 @@ function appendList(container, title, values) {
 }
 
 
+function splitLines(value) {
+    return [
+        ...new Set(
+            value
+                .split(/\r?\n/)
+                .map((item) => item.trim())
+                .filter(Boolean)
+        )
+    ];
+}
+
+
+function showView(view) {
+    if (view === "dictionary" && reviewing) {
+        return;
+    }
+
+    const isReview = view === "review";
+
+    elements.reviewPanel.hidden = !isReview;
+    elements.dictionaryPanel.hidden = isReview;
+
+    elements.reviewTab.className =
+        `button ${isReview ? "primary" : "secondary"}`;
+
+    elements.dictionaryTab.className =
+        `button ${isReview ? "secondary" : "primary"}`;
+
+    elements.reviewTab.setAttribute(
+        "aria-pressed",
+        String(isReview)
+    );
+
+    elements.dictionaryTab.setAttribute(
+        "aria-pressed",
+        String(!isReview)
+    );
+}
+
+
 // ---------------------------------------------------------
 // ITALIAN SPEECH
 // ---------------------------------------------------------
@@ -254,22 +342,25 @@ function getItalianVoice() {
     }
 
     const voices = speechSynthesis.getVoices()
-        .filter(
-            (voice) =>
-                voice.lang.toLowerCase().startsWith("it")
+        .filter((voice) =>
+            voice.lang.toLowerCase().startsWith("it")
         );
 
     return (
-        voices.find(
-            (voice) => voice.localService
-        ) ??
-        voices.find(
-            (voice) =>
-                voice.lang.toLowerCase() === "it-it"
+        voices.find((voice) => voice.localService) ??
+        voices.find((voice) =>
+            voice.lang.toLowerCase() === "it-it"
         ) ??
         voices[0] ??
         null
     );
+}
+
+
+function stopSpeech() {
+    if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+    }
 }
 
 
@@ -285,16 +376,14 @@ function speak(text) {
         return;
     }
 
-    speechSynthesis.cancel();
+    stopSpeech();
 
     const utterance = new SpeechSynthesisUtterance(
         text
     );
 
     utterance.voice = voice;
-
     utterance.lang = voice.lang;
-
     utterance.rate = 0.9;
 
     utterance.onerror = (event) => {
@@ -338,29 +427,61 @@ function renderSummary() {
 function renderCards() {
     elements.wordList.replaceChildren();
 
-    const search = (
-        elements.search.value
-            .trim()
-            .toLowerCase()
-    );
+    const search = elements.search.value
+        .trim()
+        .normalize("NFC")
+        .toLowerCase();
 
     const filter = elements.filter.value;
 
     const filtered = cards.filter((card) => {
-        if (
-            filter &&
-            card.status !== filter
-        ) {
-            return false;
+        if (filter === "archived") {
+            if (!card.archived) {
+                return false;
+            }
+        } else {
+            if (card.archived) {
+                return false;
+            }
+
+            if (
+                filter === "favorite" &&
+                !card.favorite
+            ) {
+                return false;
+            }
+
+            if (
+                filter &&
+                filter !== "favorite" &&
+                card.status !== filter
+            ) {
+                return false;
+            }
         }
 
         return [
             card.expression,
             ...card.meanings_tr,
         ].some((value) =>
-            value.toLowerCase().includes(search)
+            value
+                .normalize("NFC")
+                .toLowerCase()
+                .includes(search)
         );
     });
+
+    filtered.sort((first, second) =>
+        Number(second.favorite) -
+        Number(first.favorite) ||
+        first.expression.localeCompare(
+            second.expression,
+            "it"
+        )
+    );
+
+    elements.filteredCount.textContent =
+        `${filtered.length} espressioni`;
 
     for (const card of filtered) {
         const row = element(
@@ -391,7 +512,19 @@ function renderCards() {
             )
         );
 
-        if (card.study) {
+        if (card.manually_added) {
+            info.appendChild(
+                element(
+                    "p",
+                    card.enrichment
+                    ? "Aggiunta con IA"
+                    : "Aggiunta manualmente",
+                    "small muted"
+                )
+            );
+        }
+
+        if (card.study && !card.archived) {
             info.appendChild(
                 element(
                     "p",
@@ -409,23 +542,64 @@ function renderCards() {
             "vocabulary-actions"
         );
 
+        const favoriteButton = button(
+            card.favorite ? "★" : "☆",
+            () => run(() => changeCard(
+                card,
+                { favorite: !card.favorite },
+                card.favorite
+                    ? "Rimossa dai preferiti."
+                    : "Aggiunta ai preferiti."
+            ))
+        );
+
+        favoriteButton.classList.add(
+            "favorite-button"
+        );
+
+        favoriteButton.setAttribute(
+            "aria-label",
+            card.favorite
+                ? "Rimuovi dai preferiti"
+                : "Aggiungi ai preferiti"
+        );
+
+        favoriteButton.setAttribute(
+            "aria-pressed",
+            String(card.favorite)
+        );
+
         actions.append(
+            favoriteButton,
+
             button(
                 "Ascolta",
                 () => speak(card.expression)
             ),
+
             button(
                 "Dettagli",
                 () => run(
                     () => showDetails(card.card_id)
                 )
+            ),
+
+            button(
+                "Modifica",
+                () => openEditor(card)
+            ),
+
+            button(
+                card.archived
+                    ? "Ripristina"
+                    : "Archivia",
+                () => run(
+                    () => toggleArchive(card)
+                )
             )
         );
 
-        row.append(
-            info,
-            actions
-        );
+        row.append(info, actions);
 
         elements.wordList.appendChild(row);
     }
@@ -445,20 +619,368 @@ function renderCards() {
 async function refreshData() {
     [summary, cards] = await Promise.all([
         request("/summary"),
-        request("/cards"),
+        request("/cards?include_archived=true"),
     ]);
 
     renderSummary();
-
     renderCards();
-
     updateControls();
+}
+
+
+async function refreshAfterSave(message) {
+    try {
+        await refreshData();
+
+        setStatus(message, "success");
+
+    } catch (error) {
+        setStatus(
+            `${message} Aggiornamento fallito: ${error.message}`,
+            "error"
+        );
+    }
+}
+
+
+async function changeCard(card, changes, message) {
+    await send(
+        `/cards/${card.card_id}`,
+        "PATCH",
+        changes
+    );
+
+    closeDetails();
+
+    await refreshAfterSave(message);
+}
+
+
+async function toggleArchive(card) {
+    if (
+        !card.archived &&
+        !window.confirm(
+            `Archiviare "${card.expression}"? ` +
+            "Lo storico dei ripassi sarà conservato."
+        )
+    ) {
+        return;
+    }
+
+    await changeCard(
+        card,
+        { archived: !card.archived },
+        card.archived
+            ? "Espressione ripristinata."
+            : "Espressione archiviata."
+    );
+}
+
+
+// ---------------------------------------------------------
+// PERSONAL DICTIONARY EDITOR
+// ---------------------------------------------------------
+
+function setEditorMode(automatic) {
+    automaticCreate = (
+        automatic &&
+        editingCard === null
+    );
+
+    elements.editorFields.hidden =
+        automaticCreate;
+
+    elements.editorManualToggle.hidden =
+        editingCard !== null;
+
+    elements.editorManualToggle.textContent =
+        automaticCreate
+            ? "Inserisci manualmente"
+            : "Usa l'intelligenza artificiale";
+
+    elements.editorSubmit.textContent =
+        automaticCreate
+            ? "Aggiungi con IA"
+            : "Salva";
+
+    updateEditorFields();
+}
+
+function updateEditorFields() {
+    elements.editorMeanings.disabled = (
+        automaticCreate ||
+        elements.autoMeanings.checked
+    );
+
+    elements.editorMeanings.required = (
+        !automaticCreate &&
+        !elements.autoMeanings.checked
+    );
+
+    elements.editorExamples.disabled = (
+        automaticCreate ||
+        elements.autoExamples.checked
+    );
+}
+
+
+function openEditor(card = null) {
+    if (busy || reviewing) {
+        return;
+    }
+
+    closeDetails();
+
+    editingCard = card;
+
+    const hasSource = (
+        card !== null &&
+        (
+            card.observation_count > 0 ||
+            card.enrichment != null
+        )
+    );
+
+    elements.editorTitle.textContent = card
+        ? "Modifica espressione"
+        : "Nuova espressione";
+
+    elements.editorExpression.value =
+        card?.expression ?? "";
+
+    elements.editorExpression.readOnly =
+        card !== null;
+
+    elements.editorMeanings.value =
+        card?.meanings_tr.join("\n") ?? "";
+
+    elements.editorExamples.value =
+        card?.examples_it.join("\n") ?? "";
+
+    elements.editorNotes.value =
+        card?.notes ?? "";
+
+    elements.editorFavorite.checked =
+        card?.favorite ?? false;
+
+    elements.autoMeaningsLabel.hidden = !hasSource;
+    elements.autoExamplesLabel.hidden = !hasSource;
+
+    elements.autoMeanings.checked = (
+        hasSource &&
+        card.manual_meanings_tr === null
+    );
+
+    elements.autoExamples.checked = (
+        hasSource &&
+        card.manual_examples_it === null
+    );
+
+    setEditorMode(card === null);
+
+    elements.editorSection.hidden = false;
+
+    elements.editorSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+    });
+
+    if (card) {
+        if (!elements.editorMeanings.disabled) {
+            elements.editorMeanings.focus();
+        }
+    } else {
+        elements.editorExpression.focus();
+    }
+}
+
+
+function closeEditor() {
+    editingCard = null;
+
+    elements.editorSection.hidden = true;
+
+    elements.wordForm.reset();
+
+    elements.editorExpression.readOnly = false;
+}
+
+async function saveAutomaticWord() {
+    const expression =
+        elements.editorExpression.value.trim();
+
+    if (!expression) {
+        throw new Error(
+            "Inserisci un'espressione italiana."
+        );
+    }
+
+    elements.editorSubmit.textContent =
+        "Generazione in corso...";
+
+    setStatus(
+        "Preparazione dell'espressione..."
+    );
+
+    let result;
+
+    try {
+        result = await send(
+            "/enrich",
+            "POST",
+            { expression }
+        );
+
+    } finally {
+        elements.editorSubmit.textContent =
+            "Aggiungi con IA";
+    }
+
+    const card = result.card;
+
+    elements.search.value = "";
+
+    elements.filter.value = (
+        card.archived
+            ? "archived"
+            : ""
+    );
+
+    closeEditor();
+
+    let message;
+
+    if (result.created) {
+        message =
+            "Espressione generata e salvata.";
+
+    } else if (card.archived) {
+        message =
+            "Espressione già presente nell'archivio.";
+
+    } else {
+        message =
+            "Espressione già presente nel dizionario.";
+    }
+
+    await refreshAfterSave(message);
+
+    try {
+        await showDetails(card.card_id);
+
+    } catch (error) {
+        setStatus(
+            `${message} Dettagli non disponibili.`,
+            "error"
+        );
+    }
+}
+
+async function saveEditor() {
+    const meanings = splitLines(
+        elements.editorMeanings.value
+    );
+
+    if (
+        editingCard === null &&
+        automaticCreate
+    ) {
+        await saveAutomaticWord();
+
+        return;
+    }
+
+    const examples = splitLines(
+        elements.editorExamples.value
+    );
+
+    if (
+        !elements.autoMeanings.checked &&
+        !meanings.length
+    ) {
+        throw new Error(
+            "Inserisci almeno un significato."
+        );
+    }
+
+    const notes = elements.editorNotes.value.trim();
+
+    const favorite = elements.editorFavorite.checked;
+
+    if (editingCard) {
+        await send(
+            `/cards/${editingCard.card_id}`,
+            "PATCH",
+            {
+                manual_meanings_tr:
+                    elements.autoMeanings.checked
+                        ? null
+                        : meanings,
+
+                manual_examples_it:
+                    elements.autoExamples.checked
+                        ? null
+                        : examples,
+
+                notes,
+                favorite,
+            }
+        );
+
+        closeEditor();
+
+        await refreshAfterSave(
+            "Espressione aggiornata."
+        );
+
+    } else {
+        const expression =
+            elements.editorExpression.value.trim();
+
+        if (!expression) {
+            throw new Error(
+                "Inserisci un'espressione italiana."
+            );
+        }
+
+        await send(
+            "/cards",
+            "POST",
+            {
+                expression,
+                meanings_tr: meanings,
+                examples_it: examples,
+                notes,
+                favorite,
+            }
+        );
+
+        elements.filter.value = "";
+        elements.search.value = "";
+
+        closeEditor();
+
+        await refreshAfterSave(
+            "Espressione aggiunta al dizionario."
+        );
+    }
 }
 
 
 // ---------------------------------------------------------
 // FLASHCARD TRAINING
 // ---------------------------------------------------------
+
+function getDirection() {
+    if (reviewMode === "mixed") {
+        return completed % 2 === 0
+            ? "it_tr"
+            : "tr_it";
+    }
+
+    return reviewMode;
+}
+
 
 function renderFlashcard() {
     const card = queue[0];
@@ -468,32 +990,48 @@ function renderFlashcard() {
         return;
     }
 
-    revealed = false;
+    stopSpeech();
 
+    revealed = false;
     pendingReview = null;
+
+    currentDirection = getDirection();
 
     elements.reviewPosition.textContent =
         `Espressione ${completed + 1} di ${total}`;
 
     elements.reviewProgress.max = total;
-
     elements.reviewProgress.value = completed;
 
-    elements.flashcardWord.textContent =
-        card.expression;
+    const directionLabel =
+        currentDirection === "it_tr"
+            ? "Italiano → Turco"
+            : "Turco → Italiano";
 
     elements.flashcardStatus.textContent =
-        STATUS_NAMES[card.status];
+        `${STATUS_NAMES[card.status]} · ${directionLabel}`;
 
     elements.flashcardMeanings.replaceChildren();
+    elements.flashcardExamples.replaceChildren();
 
-    for (const meaning of card.meanings_tr) {
+    if (currentDirection === "it_tr") {
+        elements.flashcardWord.textContent =
+            card.expression;
+
+        for (const meaning of card.meanings_tr) {
+            elements.flashcardMeanings.appendChild(
+                element("p", meaning)
+            );
+        }
+
+    } else {
+        elements.flashcardWord.textContent =
+            card.meanings_tr.join(" / ");
+
         elements.flashcardMeanings.appendChild(
-            element("p", meaning)
+            element("p", card.expression)
         );
     }
-
-    elements.flashcardExamples.replaceChildren();
 
     for (const example of card.examples_it) {
         elements.flashcardExamples.appendChild(
@@ -502,7 +1040,6 @@ function renderFlashcard() {
     }
 
     elements.flashcardAnswer.hidden = true;
-
     elements.reviewArea.hidden = false;
 
     updateControls();
@@ -522,10 +1059,11 @@ async function startReview() {
         return;
     }
 
+    reviewMode = elements.reviewMode.value;
+
     reviewing = true;
 
     total = queue.length;
-
     completed = 0;
 
     elements.reviewFeedback.textContent = "";
@@ -552,20 +1090,18 @@ function revealAnswer() {
 
 
 function finishReview() {
-    reviewing = false;
+    stopSpeech();
 
+    reviewing = false;
     revealed = false;
 
     pendingReview = null;
-
     queue = [];
 
     elements.reviewArea.hidden = true;
 
     setStatus(
-        `Ripasso terminato: ${
-            completed
-        } / ${total} espressioni.`,
+        `Ripasso terminato: ${completed} / ${total} espressioni.`,
         "success"
     );
 
@@ -587,8 +1123,8 @@ async function rateCard(rating) {
     if (pendingReview) {
         if (pendingReview.rating !== rating) {
             throw new Error(
-                "Riprova con la stessa valutazione "
-                + "per evitare duplicati."
+                "Riprova con la stessa valutazione " +
+                "per evitare duplicati."
             );
         }
 
@@ -599,17 +1135,15 @@ async function rateCard(rating) {
         };
     }
 
-    const state = await post(
+    const state = await send(
         `/cards/${card.card_id}/review`,
+        "POST",
         pendingReview
     );
 
     const feedback =
-        `${card.expression}: ${
-            RATING_NAMES[rating]
-        }. Prossimo ripasso: ${
-            formatDate(state.due_at)
-        }.`;
+        `${card.expression}: ${RATING_NAMES[rating]}. ` +
+        `Prossimo ripasso: ${formatDate(state.due_at)}.`;
 
     completed++;
 
@@ -632,9 +1166,7 @@ async function rateCard(rating) {
 
     } catch (error) {
         setStatus(
-            `Ripasso salvato. Aggiornamento fallito: ${
-                error.message
-            }`,
+            `Ripasso salvato. Aggiornamento fallito: ${error.message}`,
             "error"
         );
     }
@@ -645,10 +1177,17 @@ async function rateCard(rating) {
 // CARD DETAILS
 // ---------------------------------------------------------
 
+function closeDetails() {
+    elements.detailSection.hidden = true;
+}
+
+
 async function showDetails(cardId) {
     const card = await request(
         `/cards/${encodeURIComponent(cardId)}`
     );
+
+    closeEditor();
 
     elements.detailTitle.textContent =
         card.expression;
@@ -661,10 +1200,14 @@ async function showDetails(cardId) {
         card.meanings_tr
     );
 
-    appendList(
+    appendEnrichmentDetails(
         elements.detailContent,
-        "Esempi",
-        card.examples_it
+        card
+    );
+
+    appendVocabularyExamples(
+        elements.detailContent,
+        card
     );
 
     appendList(
@@ -673,35 +1216,57 @@ async function showDetails(cardId) {
         card.related_expressions
     );
 
-    elements.detailContent.appendChild(
-        element(
-            "p",
-            `Conversazioni di origine: ${card.session_count}`,
-            "muted"
-        )
-    );
-
-    for (const observation of card.observations) {
-        const source = observation.suggestion;
-
+    if (card.notes) {
         elements.detailContent.append(
-            element(
-                "p",
-                source.explanation_tr
-            ),
-            element(
-                "p",
-                source.reason_tr,
-                "small muted"
-            )
+            element("h3", "Note personali"),
+            element("p", card.notes, "personal-note")
         );
     }
 
+    const info = element(
+        "p",
+        [
+            card.enrichment
+                ? "Aggiunta con IA"
+                : card.manually_added
+                    ? "Aggiunta manualmente"
+                    : "Dalle conversazioni",
+            `${card.session_count} conversazioni di origine`,
+            STATUS_NAMES[card.status],
+        ].join(" · "),
+        "muted"
+    );
+
+    elements.detailContent.appendChild(info);
+
+    if (card.observations?.length) {
+        elements.detailContent.appendChild(
+            element("h3", "Osservazioni originali")
+        );
+    }
+
+    for (const observation of card.observations ?? []) {
+        const source = observation.suggestion;
+
+        const detail = element("details");
+
+        detail.className = "source-observation";
+
+        detail.append(
+            element(
+                "summary",
+                formatDate(observation.observed_at)
+            ),
+            element("p", source.meaning_tr),
+            element("p", source.explanation_tr),
+            element("p", source.reason_tr, "small muted")
+        );
+
+        elements.detailContent.appendChild(detail);
+    }
+
     elements.detailContent.appendChild(
-        element(
-            "h3",
-            "Storico dei ripassi"
-        )
+        element("h3", "Storico dei ripassi")
     );
 
     if (!card.study?.reviews?.length) {
@@ -736,9 +1301,7 @@ async function showDetails(cardId) {
                 ),
                 element(
                     "p",
-                    `Prossimo ripasso: ${
-                        formatDate(review.due_at)
-                    }`,
+                    `Prossimo ripasso: ${formatDate(review.due_at)}`,
                     "muted small"
                 )
             );
@@ -755,10 +1318,99 @@ async function showDetails(cardId) {
     });
 }
 
+function appendVocabularyExamples(container, card) {
+    if (!card.examples_it?.length) {
+        return;
+    }
+
+    container.appendChild(
+        element("h3", "Esempi")
+    );
+
+    const translations = new Map(
+        (
+            card.enrichment?.content.examples ?? []
+        ).map((example) => [
+            example.italian,
+            example.translation_tr,
+        ])
+    );
+
+    for (const example of card.examples_it) {
+        const row = element(
+            "div",
+            null,
+            "vocabulary-example"
+        );
+
+        row.appendChild(
+            element("strong", example)
+        );
+
+        const translation = translations.get(
+            example
+        );
+
+        if (translation) {
+            row.appendChild(
+                element(
+                    "p",
+                    translation,
+                    "muted"
+                )
+            );
+        }
+
+        container.appendChild(row);
+    }
+}
+
+
+function appendEnrichmentDetails(container, card) {
+    const content = card.enrichment?.content;
+
+    if (!content) {
+        return;
+    }
+
+    const metadata = [
+        content.part_of_speech_it,
+        content.estimated_level
+            ? `Livello stimato: ${content.estimated_level}`
+            : null,
+    ].filter(Boolean);
+
+    if (metadata.length) {
+        container.appendChild(
+            element(
+                "p",
+                metadata.join(" · "),
+                "muted"
+            )
+        );
+    }
+
+    if (content.explanation_tr) {
+        container.append(
+            element("h3", "Kullanım açıklaması"),
+            element("p", content.explanation_tr)
+        );
+    }
+}
 
 // ---------------------------------------------------------
 // EVENTS
 // ---------------------------------------------------------
+
+elements.reviewTab.addEventListener(
+    "click",
+    () => showView("review")
+);
+
+elements.dictionaryTab.addEventListener(
+    "click",
+    () => showView("dictionary")
+);
 
 elements.startReview.addEventListener(
     "click",
@@ -778,7 +1430,13 @@ elements.revealAnswer.addEventListener(
 elements.listenWord.addEventListener(
     "click",
     () => {
-        if (queue.length) {
+        if (
+            queue.length &&
+            (
+                currentDirection === "it_tr" ||
+                revealed
+            )
+        ) {
             speak(queue[0].expression);
         }
     }
@@ -797,7 +1455,10 @@ elements.ratingButtons.querySelectorAll(
 
 elements.refresh.addEventListener(
     "click",
-    () => run(refreshData)
+    () => run(async () => {
+        closeDetails();
+        await refreshData();
+    })
 );
 
 elements.search.addEventListener(
@@ -810,11 +1471,45 @@ elements.filter.addEventListener(
     renderCards
 );
 
+elements.addWord.addEventListener(
+    "click",
+    () => openEditor()
+);
+
+elements.cancelEditor.addEventListener(
+    "click",
+    closeEditor
+);
+
+elements.autoMeanings.addEventListener(
+    "change",
+    updateEditorFields
+);
+
+elements.autoExamples.addEventListener(
+    "change",
+    updateEditorFields
+);
+
+elements.wordForm.addEventListener(
+    "submit",
+    (event) => {
+        event.preventDefault();
+
+        run(saveEditor);
+    }
+);
+
+elements.editorManualToggle.addEventListener(
+    "click",
+    () => setEditorMode(
+        !automaticCreate
+    )
+);
+
 elements.closeDetails.addEventListener(
     "click",
-    () => {
-        elements.detailSection.hidden = true;
-    }
+    closeDetails
 );
 
 if ("speechSynthesis" in window) {
@@ -823,11 +1518,9 @@ if ("speechSynthesis" in window) {
 
 window.addEventListener(
     "pagehide",
-    () => {
-        if ("speechSynthesis" in window) {
-            speechSynthesis.cancel();
-        }
-    }
+    stopSpeech
 );
+
+showView("review");
 
 run(refreshData);

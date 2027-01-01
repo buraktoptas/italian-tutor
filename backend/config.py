@@ -144,6 +144,19 @@ class Settings:
             "120",
         )
     )
+    analysis_auto_enabled = (
+        os.getenv(
+            "ANALYSIS_AUTO_ENABLED",
+            "false",
+        ).lower() == "true"
+    )
+
+    analysis_queue_poll_seconds = float(
+        os.getenv(
+            "ANALYSIS_QUEUE_POLL_SECONDS",
+            "10",
+        )
+    )
 
 
 settings = Settings()

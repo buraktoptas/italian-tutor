@@ -1,7 +1,9 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from .analysis import VocabularySuggestion
-
+from .vocabulary_enrichment import (
+    VocabularyEnrichmentRecord,
+)
 
 class VocabularyObservation(BaseModel):
     session_id: str
@@ -19,10 +21,62 @@ class VocabularyCard(BaseModel):
     expression: str
 
     normalized_expression: str
+    
+    enrichment: VocabularyEnrichmentRecord | None = None
 
     observations: list[VocabularyObservation] = Field(
         default_factory=list,
     )
+    
+    manually_added: bool = False
+
+    manual_meanings_tr: list[str] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=20,
+    )
+
+    manual_examples_it: list[str] | None = Field(
+        default=None,
+        max_length=20,
+    )
+
+    notes: str = Field(
+        default="",
+        max_length=4000,
+    )
+
+    favorite: bool = False
+
+    archived: bool = False
+
+    @field_validator(
+        "manual_meanings_tr",
+        "manual_examples_it",
+    )
+    @classmethod
+    def validate_manual_values(cls, values):
+        if values is None:
+            return None
+
+        cleaned = []
+
+        for value in values:
+            value = value.strip()
+
+            if not value:
+                raise ValueError(
+                    "Vocabulary values cannot be empty"
+                )
+
+            if len(value) > 1000:
+                raise ValueError(
+                    "Vocabulary value is too long"
+                )
+
+            cleaned.append(value)
+
+        return list(dict.fromkeys(cleaned))
 
     @property
     def observation_count(self):
@@ -57,28 +111,58 @@ class VocabularyCard(BaseModel):
 
     @property
     def meanings_tr(self):
-        return list(dict.fromkeys(
+        if self.manual_meanings_tr is not None:
+            return self.manual_meanings_tr
+
+        values = [
             item.suggestion.meaning_tr
             for item in self.observations
-        ))
+        ]
+
+        if self.enrichment is not None:
+            values.extend(
+                self.enrichment.content.meanings_tr
+            )
+
+        return list(dict.fromkeys(values))
 
     @property
     def examples_it(self):
-        return list(dict.fromkeys(
+        if self.manual_examples_it is not None:
+            return self.manual_examples_it
+
+        values = [
             example
             for item in self.observations
             for example in item.suggestion.examples_it
-        ))
+        ]
+
+        if self.enrichment is not None:
+            values.extend(
+                example.italian
+                for example in (
+                    self.enrichment.content.examples
+                )
+            )
+
+        return list(dict.fromkeys(values))
 
     @property
     def related_expressions(self):
-        return list(dict.fromkeys(
+        values = [
             expression
             for item in self.observations
             for expression in (
                 item.suggestion.related_expressions
             )
-        ))
+        ]
+
+        if self.enrichment is not None:
+            values.extend(
+                self.enrichment.content.related_expressions
+            )
+
+        return list(dict.fromkeys(values))
 
 
 class VocabularyMemory(BaseModel):

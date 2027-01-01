@@ -90,12 +90,24 @@ def create_session(
     ]
 
     if student_message:
-        messages.append(
-            {
-                "message_id": "user-1",
-                "speaker": "user",
-                "text": "Sto bene, grazie.",
-            }
+        messages.extend(
+            [
+                {
+                    "message_id": "user-1",
+                    "speaker": "user",
+                    "text": "Sto bene, grazie.",
+                },
+                {
+                    "message_id": "tutor-2",
+                    "speaker": "assistant",
+                    "text": "Cosa hai fatto oggi?",
+                },
+                {
+                    "message_id": "user-2",
+                    "speaker": "user",
+                    "text": "Ho fatto una passeggiata.",
+                },
+            ]
         )
 
     storage.save_transcript(
@@ -551,3 +563,106 @@ def test_empty_queue_status(queue):
     assert status["pending"] == 0
     assert status["eligible"] == 0
     assert status["next_session_id"] is None
+    
+def test_short_conversation_not_eligible(
+    queue,
+    storage,
+):
+    session_id = create_session(storage)
+
+    metadata = storage.update_metadata(
+        session_id,
+        {
+            "duration_seconds": 30,
+        },
+    )
+
+    assert not queue.is_eligible(metadata)
+
+
+def test_one_student_message_not_eligible(
+    queue,
+    storage,
+):
+    session_id = create_session(storage)
+
+    storage.save_transcript(
+        session_id,
+        [
+            {
+                "message_id": "user-1",
+                "speaker": "user",
+                "text": "Ciao.",
+            }
+        ],
+    )
+
+    metadata = storage.get_metadata(
+        session_id
+    )
+
+    assert not queue.is_eligible(metadata)
+
+
+def test_unfinished_recording_not_eligible(
+    queue,
+    storage,
+):
+    session_id = create_session(storage)
+
+    metadata = storage.update_metadata(
+        session_id,
+        {
+            "recording_finalized": False,
+        },
+    )
+
+    assert not queue.is_eligible(metadata)
+
+
+def test_finalized_recording_eligible(
+    queue,
+    storage,
+):
+    session_id = create_session(storage)
+
+    metadata = storage.update_metadata(
+        session_id,
+        {
+            "recording_finalized": True,
+        },
+    )
+
+    assert queue.is_eligible(metadata)
+
+
+def test_failed_conversation_not_eligible(
+    queue,
+    storage,
+):
+    session_id = create_session(
+        storage,
+        status="failed",
+    )
+
+    metadata = storage.get_metadata(
+        session_id
+    )
+
+    assert not queue.is_eligible(metadata)
+
+
+def test_existing_analysis_version_not_eligible(
+    queue,
+    storage,
+):
+    session_id = create_session(storage)
+
+    metadata = storage.update_metadata(
+        session_id,
+        {
+            "analysis_version": 1,
+        },
+    )
+
+    assert not queue.is_eligible(metadata)

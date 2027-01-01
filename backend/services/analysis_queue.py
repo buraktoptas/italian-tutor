@@ -13,6 +13,8 @@ logger = logging.getLogger(__name__)
 
 
 class AnalysisQueue:
+    MIN_DURATION_SECONDS = 60
+    MIN_USER_MESSAGES = 2
     def __init__(
         self,
         storage=None,
@@ -47,10 +49,15 @@ class AnalysisQueue:
             session_id
         )
 
-        return any(
+        user_message_count = sum(
             message["speaker"] == "user"
-            and message["text"].strip()
+            and bool(message["text"].strip())
             for message in messages
+        )
+
+        return (
+            user_message_count
+            >= self.MIN_USER_MESSAGES
         )
 
     def is_retry_due(self, metadata):
@@ -84,11 +91,29 @@ class AnalysisQueue:
         return elapsed >= self.retry_delay
 
     def is_eligible(self, metadata):
-        if metadata["status"] == "in_progress":
+        if metadata["status"] not in (
+            "completed",
+            "interrupted",
+        ):
+            return False
+
+        if (
+            metadata.get("recording_finalized")
+            is False
+        ):
+            return False
+
+        if (
+            metadata.get("duration_seconds") or 0
+        ) < self.MIN_DURATION_SECONDS:
+            return False
+
+        if metadata.get("analysis_version") is not None:
             return False
 
         status = metadata.get(
-            "analysis_status", "pending"
+            "analysis_status",
+            "pending",
         )
 
         if status == "failed":

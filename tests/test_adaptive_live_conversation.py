@@ -216,6 +216,7 @@ def test_recording_saves_guidance(
         storage.update_metadata.assert_called_once_with(
             "test-session",
             {
+                "recording_finalized": False,
                 "conversation_guidance": (
                     service.get_guidance_metadata()
                 ),
