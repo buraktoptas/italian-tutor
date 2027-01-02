@@ -392,3 +392,317 @@
         padding: 12px;
     }
 }
+/* ======================================================
+   COMPACT HISTORY PAGE
+   ====================================================== */
+
+.history-page [hidden] {
+    display: none !important;
+}
+
+.history-page .history-main {
+    max-width: var(--content-width, 1080px);
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.history-page .history-panel {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 24px;
+}
+
+.history-page .history-heading h1 {
+    margin: 0;
+    font-size: clamp(24px, 4vw, 30px);
+    letter-spacing: -0.7px;
+}
+
+.history-page #refresh-button,
+.history-page .history-back {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 10px 14px;
+    cursor: pointer;
+}
+
+.history-page .history-stats {
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.history-page .history-stat {
+    background: #f3f6f1;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.history-page .history-stat strong {
+    color: var(--primary);
+    font-size: 24px;
+}
+
+.history-page #session-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.history-page .session-card {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    margin: 0;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: white;
+}
+
+.history-page .session-heading h3 {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.history-page .session-card p {
+    margin: 8px 0;
+}
+
+.history-page .details-button {
+    width: auto;
+    align-self: flex-end;
+    margin-top: auto;
+    min-height: 38px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.history-page .details-button:hover {
+    background: #dcebe1;
+}
+
+.history-page #history-detail-view {
+    max-width: 900px;
+    margin-inline: auto;
+}
+
+.history-page .history-back {
+    margin-bottom: 18px;
+}
+
+.history-page .session-details {
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.history-page .history-detail-heading {
+    margin-bottom: 18px;
+}
+
+.history-page .history-detail-heading h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    letter-spacing: -0.4px;
+}
+
+.history-page .history-detail-heading p {
+    margin: 4px 0;
+}
+
+
+/* Analysis navigation */
+
+.history-page .history-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    background: #edf1ec;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.history-page .history-tabs button {
+    border: 0;
+    border-radius: 9px;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 3px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.history-page .history-tabs button.active {
+    background: var(--primary);
+    color: white;
+}
+
+.history-page .analysis-overview {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--primary-light);
+}
+
+.history-page .analysis-overview h3 {
+    font-size: 21px;
+    line-height: 1.4;
+}
+
+.history-page .analysis-section {
+    border-color: var(--border);
+    border-radius: 12px;
+}
+
+.history-page .analysis-section[open] > summary {
+    background: #f3f6f1;
+}
+
+.history-page .analysis-entry,
+.history-page .analysis-skill {
+    background: #f5f7f3;
+    border-color: var(--border);
+}
+
+.history-page .analysis-score {
+    color: var(--primary);
+}
+
+.history-page .analysis-skill-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.history-page .analysis-link {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.history-page .saved-transcript .message {
+    padding: 12px;
+    max-width: 94%;
+}
+
+.history-page .saved-transcript .message.user {
+    background: var(--primary-light);
+    margin-left: auto;
+}
+
+.history-page .recording-item {
+    background: #f3f6f1;
+}
+
+
+/* Background analysis feedback */
+
+.history-page .analysis-status[data-status="processing"] {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.history-page .analysis-status[data-status="processing"]::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 7px;
+    border: 2px solid #d5e4d8;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    vertical-align: middle;
+    animation: history-spin 0.9s linear infinite;
+}
+
+@keyframes history-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.history-page footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 16px;
+}
+
+
+/* Mobile */
+
+@media (max-width: 720px) {
+
+    .history-page .history-main {
+        padding: 16px 12px;
+    }
+
+    .history-page .history-panel {
+        padding: 14px;
+        border-radius: 16px;
+    }
+
+    .history-page #session-list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .history-page .session-card {
+        padding: 12px;
+    }
+
+    .history-page .history-stats {
+        gap: 6px;
+    }
+
+    .history-page .history-stat {
+        padding: 12px 5px;
+    }
+
+    .history-page .history-stat strong {
+        font-size: 19px;
+    }
+
+    .history-page .history-stat span {
+        font-size: 11px;
+    }
+
+    .history-page .history-tabs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .history-page .history-tabs button {
+        font-size: 12px;
+    }
+
+    .history-page .analysis-skill-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .history-page .analysis-overview {
+        padding: 14px;
+    }
+
+    .history-page .analysis-section-content {
+        padding: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .history-page .analysis-status[data-status="processing"]::before {
+        animation: none;
+    }
+}

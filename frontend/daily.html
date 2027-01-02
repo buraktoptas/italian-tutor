@@ -4,64 +4,35 @@
     <meta charset="UTF-8">
 
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <title>Piano giornaliero - Italian Tutor</title>
+    <meta name="theme-color"
+          content="#205b46">
+
+    <title>Oggi - Italian Tutor</title>
+
+    <link rel="stylesheet"
+          href="/static/app-shell.css">
 
     <link rel="stylesheet"
           href="/static/daily.css">
 </head>
 
 <body>
-    <header class="site-header">
-        <h1>Italian Tutor</h1>
+    <header id="app-shell"></header>
 
-        <p>Il tuo assistente personale di italiano</p>
-
-        <nav>
-            <a href="/static/daily.html"
-               class="active">Oggi</a>
-
-            <a href="/">Conversazione</a>
-
-            <a href="/static/history.html">
-                Cronologia
-            </a>
-
-            <a href="/static/pronunciation.html">
-                Pronuncia
-            </a>
-
-            <a href="/static/lessons.html">
-                Lezioni
-            </a>
-
-            <a href="/static/vocabulary.html">
-                Vocabolario
-            </a>
-
-            <a href="/static/speaking.html">
-                Produzione orale
-            </a>
-            <a href="/static/progress.html">Progressi</a>
-        </nav>
-    </header>
-
-    <main>
+    <main class="daily-page">
         <section class="page-heading">
             <div>
                 <p id="today-date"
                    class="date-label"></p>
 
-                <h2>Il tuo piano di oggi</h2>
-
-                <p>
-                    Un percorso personalizzato basato
-                    sui tuoi progressi.
-                </p>
+                <h1>Il tuo piano di oggi</h1>
             </div>
 
-            <button id="refresh-button">
+            <button id="refresh-button"
+                    type="button"
+                    class="refresh-button">
                 Aggiorna
             </button>
         </section>
@@ -86,10 +57,10 @@
                         </div>
                     </div>
 
-                    <div>
-                        <h3 id="progress-message">
+                    <div class="overview-text">
+                        <h2 id="progress-message">
                             Il tuo allenamento
-                        </h3>
+                        </h2>
 
                         <p id="completed-count"></p>
 
@@ -100,26 +71,64 @@
                 <div class="stats-grid">
                     <div class="stat">
                         <span>Tempo previsto</span>
-                        <strong id="planned-minutes">—</strong>
+
+                        <strong id="planned-minutes">
+                            —
+                        </strong>
                     </div>
 
                     <div class="stat">
-                        <span>Tempo residuo stimato</span>
-                        <strong id="remaining-minutes">—</strong>
+                        <span>Tempo residuo</span>
+
+                        <strong id="remaining-minutes">
+                            —
+                        </strong>
                     </div>
 
                     <div class="stat">
                         <span>Livello di conversazione</span>
-                        <strong id="conversation-level">—</strong>
+
+                        <strong id="conversation-level">
+                            —
+                        </strong>
                     </div>
                 </div>
             </section>
 
             <section class="activities">
-                <h2>Attività di oggi</h2>
+                <div class="activities-heading">
+                    <h2>Attività di oggi</h2>
+
+                    <div class="task-filters"
+                         aria-label="Filtra le attività">
+
+                        <button type="button"
+                                data-task-filter="all"
+                                aria-pressed="true">
+                            Tutte
+                        </button>
+
+                        <button type="button"
+                                data-task-filter="todo"
+                                aria-pressed="false">
+                            Da fare
+                        </button>
+
+                        <button type="button"
+                                data-task-filter="done"
+                                aria-pressed="false">
+                            Completate
+                        </button>
+                    </div>
+                </div>
 
                 <div id="task-list"
-                     class="task-list"></div>
+                     class="task-list"
+                     data-filter="all"></div>
+
+                <p class="filter-empty">
+                    Nessuna attività in questo filtro.
+                </p>
             </section>
 
             <section id="warnings-panel"
@@ -132,18 +141,44 @@
             </section>
 
             <p class="footnote">
-                Il piano si aggiorna automaticamente
-                in base alle attività registrate.
+                Il piano si aggiorna automaticamente.
                 I tempi indicati sono approssimativi.
             </p>
         </div>
     </main>
 
     <footer>
-        Italian Tutor · Versione di sviluppo
+        Italian Tutor
     </footer>
 
     <script type="module"
+            src="/static/app-shell.js"></script>
+
+    <script type="module"
             src="/static/daily.js"></script>
+
+    <script type="module">
+        const filters = document.querySelectorAll(
+            "[data-task-filter]"
+        );
+
+        const taskList = document.getElementById(
+            "task-list"
+        );
+
+        for (const button of filters) {
+            button.addEventListener("click", () => {
+                taskList.dataset.filter =
+                    button.dataset.taskFilter;
+
+                for (const item of filters) {
+                    item.setAttribute(
+                        "aria-pressed",
+                        String(item === button)
+                    );
+                }
+            });
+        }
+    </script>
 </body>
 </html>

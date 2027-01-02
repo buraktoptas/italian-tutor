@@ -4,6 +4,28 @@ let dashboard = null;
 let period = "7";
 let loading = false;
 
+const MAP_PAGE_SIZE = 12;
+
+let mapPage = 1;
+
+const PROGRESS_TABS = [
+    "overview",
+    "skills",
+    "map",
+    "pronunciation",
+    "practice",
+];
+
+const requestedProgressTab = new URLSearchParams(
+    window.location.search
+).get("view");
+
+let activeProgressTab = PROGRESS_TABS.includes(
+    requestedProgressTab
+)
+    ? requestedProgressTab
+    : "overview";
+
 const labels = {
     grammar: "Grammatica",
     vocabulary: "Vocabolario",
@@ -911,30 +933,30 @@ function renderTopics() {
 
     const topics = dashboard.topics.filter(topic => {
         if (
-            status === "observed"
-            && topic.status === "not_observed"
+            status === "observed" &&
+            topic.status === "not_observed"
         ) {
             return false;
         }
 
         if (
-            status !== "all"
-            && status !== "observed"
-            && topic.status !== status
+            status !== "all" &&
+            status !== "observed" &&
+            topic.status !== status
         ) {
             return false;
         }
 
         if (
-            group !== "all"
-            && topic.group !== group
+            group !== "all" &&
+            topic.group !== group
         ) {
             return false;
         }
 
         if (
-            level !== "all"
-            && topic.introduced_level !== level
+            level !== "all" &&
+            topic.introduced_level !== level
         ) {
             return false;
         }
@@ -948,14 +970,34 @@ function renderTopics() {
         return text.includes(search);
     });
 
-    $("topic-count").textContent = (
-        `${topics.length} di ` +
-        `${dashboard.topics.length} argomenti`
+    const pageCount = Math.max(
+        1,
+        Math.ceil(
+            topics.length / MAP_PAGE_SIZE
+        )
     );
+
+    mapPage = Math.max(
+        1,
+        Math.min(mapPage, pageCount)
+    );
+
+    const start =
+        (mapPage - 1) * MAP_PAGE_SIZE;
+
+    const end = Math.min(
+        start + MAP_PAGE_SIZE,
+        topics.length
+    );
+
+    $("topic-count").textContent =
+        topics.length
+            ? `${start + 1}–${end} di ${topics.length} argomenti (${dashboard.topics.length} totali)`
+            : `0 di ${dashboard.topics.length} argomenti`;
 
     $("topic-list").replaceChildren();
 
-    for (const topic of topics) {
+    for (const topic of topics.slice(start, end)) {
         $("topic-list").append(
             renderTopic(topic)
         );
@@ -970,6 +1012,18 @@ function renderTopics() {
             )
         );
     }
+
+    $("map-pagination").hidden =
+        pageCount <= 1;
+
+    $("map-page-number").textContent =
+        `${mapPage} / ${pageCount}`;
+
+    $("map-previous").disabled =
+        mapPage <= 1;
+
+    $("map-next").disabled =
+        mapPage >= pageCount;
 }
 
 
@@ -1156,6 +1210,52 @@ function renderWarnings(data) {
     }
 }
 
+function setProgressTab(
+    tab,
+    updateUrl = true
+) {
+    if (!PROGRESS_TABS.includes(tab)) {
+        return;
+    }
+
+    activeProgressTab = tab;
+
+    for (const button of document.querySelectorAll(
+        "[data-progress-tab]"
+    )) {
+        const selected =
+            button.dataset.progressTab === tab;
+
+        button.setAttribute(
+            "aria-pressed",
+            String(selected)
+        );
+    }
+
+    for (const panel of document.querySelectorAll(
+        "[data-progress-panel]"
+    )) {
+        panel.hidden =
+            panel.dataset.progressPanel !== tab;
+    }
+
+    if (updateUrl) {
+        const url = new URL(
+            window.location.href
+        );
+
+        url.searchParams.set(
+            "view",
+            tab
+        );
+
+        history.replaceState(
+            history.state,
+            "",
+            url
+        );
+    }
+}
 
 function renderDashboard(data) {
     dashboard = data;
@@ -1180,6 +1280,11 @@ function renderDashboard(data) {
     renderVocabulary(data);
     renderSpoken(data);
     renderWarnings(data);
+
+    setProgressTab(
+        activeProgressTab,
+        false
+    );
 
     $("dashboard").hidden = false;
 }
@@ -1243,10 +1348,17 @@ for (const button of document.querySelectorAll(
     );
 }
 
+function resetTopicFilters() {
+    mapPage = 1;
+    renderTopics();
+}
+
+
 $("topic-search").addEventListener(
     "input",
-    renderTopics
+    resetTopicFilters
 );
+
 
 for (const id of [
     "topic-status",
@@ -1255,9 +1367,45 @@ for (const id of [
 ]) {
     $(id).addEventListener(
         "change",
-        renderTopics
+        resetTopicFilters
     );
 }
+
+
+for (const button of document.querySelectorAll(
+    "[data-progress-tab]"
+)) {
+    button.addEventListener(
+        "click",
+        () => setProgressTab(
+            button.dataset.progressTab
+        )
+    );
+}
+
+
+function changeMapPage(delta) {
+    mapPage += delta;
+
+    renderTopics();
+
+    $("map-filters").scrollIntoView({
+        block: "start",
+        behavior: "auto",
+    });
+}
+
+
+$("map-previous").addEventListener(
+    "click",
+    () => changeMapPage(-1)
+);
+
+
+$("map-next").addEventListener(
+    "click",
+    () => changeMapPage(1)
+);
 
 $("refresh-button").addEventListener(
     "click",

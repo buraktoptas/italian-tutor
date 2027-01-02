@@ -5,7 +5,7 @@
 
     <meta
         name="viewport"
-        content="width=device-width, initial-scale=1.0"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     >
 
     <title>Pronuncia | Italian Tutor</title>
@@ -14,39 +14,12 @@
         rel="stylesheet"
         href="/static/pronunciation.css"
     >
+    <link rel="stylesheet" href="/static/app-shell.css">
+    <link rel="stylesheet" href="/static/ai-feedback.css">
 </head>
 
 <body>
-    <header class="page-header">
-        <h1>Italian Tutor</h1>
-        <p>Il tuo assistente personale di italiano</p>
-
-        <nav class="main-nav" aria-label="Navigazione">
-            <a href="/">Conversazione</a>
-            <a href="/static/daily.html">Oggi</a>
-            <a href="/static/history.html">
-                Cronologia
-            </a>
-
-            <a
-                href="/static/pronunciation.html"
-                class="active"
-                aria-current="page"
-            >
-                Pronuncia
-            </a>
-            <a href="/static/lessons.html">
-                Lezioni
-            </a>
-            <a href="/static/vocabulary.html">
-                Vocabolario
-            </a>
-            <a href="/static/speaking.html">
-                Produzione orale
-            </a>
-            <a href="/static/progress.html">Progressi</a>
-        </nav>
-    </header>
+    <header id="app-shell"></header>
 
     <main>
         <section class="page-intro">
@@ -290,9 +263,7 @@
         Italian Tutor
     </footer>
 
-    <script
-        type="module"
-        src="/static/pronunciation.js"
-    ></script>
+    <script type="module" src="/static/pronunciation.js?v=3"></script>
+    <script type="module" src="/static/app-shell.js"></script>
 </body>
 </html>

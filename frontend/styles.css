@@ -340,3 +340,394 @@ footer {
 .main-nav a:not(.active):hover {
     background: #f5f7f6;
 }
+/* ======================================================
+   CONVERSATION PAGE
+   ====================================================== */
+
+.conversation-page [hidden] {
+    display: none !important;
+}
+
+.conversation-page .conversation-main {
+    max-width: var(--content-width, 1080px);
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.conversation-page .conversation-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 16px;
+    align-items: stretch;
+}
+
+.conversation-page .conversation-panel,
+.conversation-page .transcript-panel,
+.conversation-page .quota-panel {
+    min-width: 0;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e1e6e1);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin: 0;
+}
+
+.conversation-page .conversation-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.conversation-page .mode {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.conversation-page #status {
+    margin: 0;
+    min-height: 28px;
+    font-size: 21px;
+    line-height: 1.4;
+}
+
+.conversation-page .voice-indicator {
+    width: 116px;
+    height: 116px;
+    margin: 22px auto;
+    background: var(--primary-light, #e7f2eb);
+    transition: box-shadow 0.25s ease;
+}
+
+.conversation-page .voice-indicator.active {
+    box-shadow: 0 0 0 9px rgba(32, 91, 70, 0.08);
+}
+
+.conversation-page .wave span {
+    background: var(--primary, #205b46);
+}
+
+.conversation-page .timer {
+    margin: 16px 0;
+    font-size: 40px;
+    font-weight: 650;
+    letter-spacing: -1px;
+    color: var(--primary, #205b46);
+    font-variant-numeric: tabular-nums;
+}
+
+.conversation-page .controls {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 330px;
+    gap: 10px;
+}
+
+.conversation-page .controls button {
+    min-height: 48px;
+    width: 100%;
+    padding: 12px 16px;
+    font: inherit;
+    font-weight: 650;
+    border-radius: 12px;
+}
+
+.conversation-page #start-button {
+    background: var(--primary, #205b46);
+    color: white;
+}
+
+.conversation-page #start-button:not(:disabled):hover {
+    background: var(--primary-dark, #143f31);
+}
+
+.conversation-page #stop-button {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.conversation-page #stop-button:disabled {
+    display: none;
+}
+
+.conversation-page #start-button:disabled
+    + #stop-button:not(:disabled) {
+    display: block;
+}
+
+.conversation-page #start-button:disabled:has(
+    + #stop-button:not(:disabled)
+) {
+    display: none;
+}
+
+.conversation-page .hint {
+    max-width: 300px;
+    margin: 14px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+
+/* Live transcript */
+
+.conversation-page .transcript-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.conversation-page .transcript-panel h2 {
+    margin: 0 0 16px;
+    font-size: 18px;
+}
+
+.conversation-page .transcript {
+    flex: 1;
+    min-height: 300px;
+    max-height: 430px;
+    padding: 4px;
+    gap: 10px;
+    overscroll-behavior: contain;
+}
+
+.conversation-page .transcript:empty {
+    justify-content: center;
+    align-items: center;
+}
+
+.conversation-page .transcript:empty::before {
+    content: "La trascrizione apparirà durante la conversazione.";
+    display: block;
+    text-align: center;
+    padding: 20px;
+    font-size: 14px;
+    color: var(--muted, #64748b);
+}
+
+.conversation-page .message {
+    padding: 10px 13px;
+    border-radius: 14px;
+    max-width: 92%;
+}
+
+.conversation-page .message.user {
+    background: var(--primary-light, #e7f2eb);
+}
+
+.conversation-page .message.assistant {
+    background: #f1f3ef;
+}
+
+.conversation-page .message p {
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+
+/* Daily goal and expandable API usage */
+
+.conversation-page .quota-panel {
+    margin-top: 16px;
+    padding: 18px 22px;
+}
+
+.conversation-page .daily-goal label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.conversation-page .daily-goal progress,
+.conversation-page .quota-progress progress {
+    display: block;
+    width: 100%;
+    height: 8px;
+    accent-color: var(--primary, #205b46);
+}
+
+.conversation-page .quota-details {
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+}
+
+.conversation-page .quota-details summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 650;
+    list-style: none;
+}
+
+.conversation-page .quota-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.conversation-page .quota-details summary::after {
+    content: "⌄";
+    color: var(--muted);
+    font-size: 20px;
+    line-height: 1;
+}
+
+.conversation-page .quota-details[open] summary::after {
+    transform: rotate(180deg);
+}
+
+.conversation-page .quota-status {
+    margin-left: auto;
+    font-size: 12px;
+}
+
+.conversation-page .quota-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.conversation-page .quota-item {
+    min-width: 0;
+    padding: 12px;
+    background: #f4f6f2;
+}
+
+.conversation-page .quota-item strong {
+    font-size: 22px;
+    overflow-wrap: anywhere;
+}
+
+.conversation-page .usage:empty {
+    display: none;
+}
+
+
+/* Connection feedback */
+
+.conversation-page .connection-feedback {
+    width: 100%;
+    max-width: 300px;
+    margin: 12px 0 0;
+}
+
+.conversation-page .connection-track {
+    position: relative;
+    height: 6px;
+    background: #e4ede6;
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.conversation-page .connection-track::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 35%;
+    background: var(--primary, #205b46);
+    border-radius: inherit;
+    animation: conversation-loading 1.5s ease-in-out infinite;
+}
+
+.conversation-page #connection-detail {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+@keyframes conversation-loading {
+    from {
+        transform: translateX(-110%);
+    }
+
+    to {
+        transform: translateX(300%);
+    }
+}
+
+.conversation-page footer {
+    text-align: center;
+    padding: 16px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* Mobile */
+
+@media (max-width: 760px) {
+
+    .conversation-page .conversation-main {
+        padding: 16px 12px;
+    }
+
+    .conversation-page .conversation-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .conversation-page .conversation-panel,
+    .conversation-page .transcript-panel,
+    .conversation-page .quota-panel {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .conversation-page .voice-indicator {
+        width: 94px;
+        height: 94px;
+        margin: 16px auto;
+    }
+
+    .conversation-page #status {
+        font-size: 19px;
+    }
+
+    .conversation-page .timer {
+        font-size: 34px;
+        margin: 12px 0;
+    }
+
+    .conversation-page .transcript {
+        min-height: 85px;
+        max-height: 290px;
+    }
+
+    .conversation-page .transcript-panel h2 {
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    .conversation-page .quota-panel {
+        margin-top: 12px;
+    }
+
+    .conversation-page .quota-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .conversation-page .quota-item strong {
+        font-size: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .conversation-page .connection-track::after {
+        animation: none;
+        left: 32.5%;
+    }
+
+    .conversation-page .voice-indicator {
+        transition: none;
+    }
+}

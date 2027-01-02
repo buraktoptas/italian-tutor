@@ -404,3 +404,403 @@ details > summary {
         padding: 10px;
     }
 }
+.progress-page {
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: 28px 24px;
+}
+
+.progress-page .page-heading h2 {
+    margin: 4px 0;
+    font-size: 30px;
+    letter-spacing: -0.8px;
+}
+
+@media (max-width: 720px) {
+    .progress-page {
+        padding: 20px 16px;
+    }
+
+    .progress-page .page-heading h2 {
+        font-size: 25px;
+    }
+}
+/* Compact progress dashboard */
+
+.progress-page {
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: 28px 24px;
+}
+
+.progress-page [hidden] {
+    display: none !important;
+}
+
+.progress-page .page-heading h1 {
+    margin: 0 0 5px;
+    font-size: 30px;
+    letter-spacing: -0.8px;
+}
+
+.progress-page #updated-at {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* Progress navigation */
+
+.progress-tabs {
+    display: grid;
+
+    grid-template-columns: repeat(
+        5,
+        minmax(0, 1fr)
+    );
+
+    gap: 5px;
+
+    padding: 5px;
+    margin: 0 0 20px;
+
+    background: #e7ece6;
+    border-radius: 14px;
+}
+
+.progress-tabs button {
+    background: transparent;
+    color: var(--muted);
+
+    border: 0;
+    border-radius: 10px;
+
+    padding: 12px 6px;
+    min-height: 44px;
+    min-width: 0;
+
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.progress-tabs button[aria-pressed="true"] {
+    background: var(--primary);
+    color: white;
+}
+
+
+/* Panels */
+
+.progress-page .progress-panel {
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    padding: 20px;
+    margin: 16px 0;
+
+    box-shadow: var(--shadow);
+    min-width: 0;
+}
+
+.progress-page .progress-panel h2 {
+    font-size: 21px;
+    margin-bottom: 14px;
+    letter-spacing: -0.3px;
+}
+
+.progress-page .progress-panel h3 {
+    font-size: 17px;
+    margin-top: 20px;
+}
+
+
+/* Statistics */
+
+.progress-page .metric-grid {
+    display: grid;
+
+    grid-template-columns: repeat(
+        4,
+        minmax(0, 1fr)
+    );
+
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.progress-page .metric-card {
+    background: #f5f7f3;
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    min-width: 0;
+    padding: 14px;
+}
+
+.progress-page .metric-value {
+    font-size: 24px;
+    margin: 6px 0;
+    letter-spacing: -0.5px;
+}
+
+.progress-page .metric-label {
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.progress-page .metric-description {
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+
+/* CEFR overview */
+
+#cefr-overall .metric-card {
+    background: var(--primary-dark);
+    color: white;
+
+    border: 0;
+    border-radius: 18px;
+
+    padding: 22px;
+}
+
+#cefr-overall .metric-label,
+#cefr-overall .metric-description,
+#cefr-overall .skill-note {
+    color: #d3e2d9;
+}
+
+#cefr-overall .metric-value {
+    font-size: 38px;
+    letter-spacing: -1px;
+}
+
+.progress-page .skill-grid {
+    grid-template-columns: repeat(
+        3,
+        minmax(0, 1fr)
+    );
+
+    gap: 10px;
+}
+
+.progress-page .skill-card {
+    background: #f5f7f3;
+
+    padding: 14px;
+    border-radius: 14px;
+    min-width: 0;
+}
+
+.progress-page .skill-score {
+    color: var(--primary);
+}
+
+
+/* Learning map */
+
+.progress-page .filters {
+    display: grid;
+
+    grid-template-columns: repeat(
+        3,
+        minmax(0, 1fr)
+    );
+
+    gap: 8px;
+}
+
+#topic-search {
+    grid-column: 1 / -1;
+}
+
+#map-filters {
+    scroll-margin-top: 130px;
+}
+
+.progress-page .filters input,
+.progress-page .filters select {
+    width: 100%;
+    min-width: 0;
+
+    padding: 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.progress-page .topic-card {
+    margin: 7px 0;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+.progress-page .topic-heading {
+    gap: 6px;
+}
+
+.progress-page .status-badge {
+    font-size: 11px;
+    border-radius: 20px;
+}
+
+.map-pagination {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 14px;
+
+    margin-top: 18px;
+}
+
+.map-pagination button {
+    background: var(--primary-light);
+    color: var(--primary);
+
+    padding: 9px 14px;
+    font-size: 13px;
+}
+
+#map-page-number {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+
+/* Collapsible details */
+
+.progress-details {
+    background: #f5f7f3;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    padding: 14px;
+    margin: 14px 0;
+}
+
+.progress-details summary {
+    font-size: 15px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.progress-page .practice-link {
+    display: inline-block;
+
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 13px;
+
+    text-decoration: none;
+    margin-bottom: 12px;
+}
+
+.progress-page .table-container,
+.progress-page .chart-container {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.progress-page .chart-bar {
+    background: #71a88b;
+}
+
+.progress-page .chart-bar.goal {
+    background: var(--primary);
+}
+
+.progress-page .chart-area {
+    height: 130px;
+}
+
+
+/* Mobile */
+
+@media (max-width: 720px) {
+    .progress-page {
+        padding: 18px 12px;
+    }
+
+    .progress-page .page-heading h1 {
+        font-size: 25px;
+    }
+
+    .progress-tabs {
+        padding: 4px;
+        gap: 3px;
+        margin-bottom: 14px;
+    }
+
+    .progress-tabs button {
+        font-size: 11px;
+        padding: 9px 2px;
+        min-height: 42px;
+    }
+
+    .progress-page .progress-panel {
+        padding: 14px;
+        border-radius: 15px;
+    }
+
+    .progress-page .metric-grid {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+
+        gap: 8px;
+    }
+
+    .progress-page .metric-card {
+        padding: 12px;
+    }
+
+    .progress-page .metric-value {
+        font-size: 21px;
+    }
+
+    .progress-page .metric-description {
+        font-size: 11px;
+    }
+
+    .progress-page .skill-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .progress-page .filters {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+    }
+
+    #topic-status {
+        grid-column: 1 / -1;
+    }
+
+    .progress-page .period-selector {
+        gap: 4px;
+    }
+
+    .progress-page .period-selector button {
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+
+    .progress-page .chart-area {
+        height: 115px;
+    }
+
+    .progress-page .topic-card {
+        padding: 10px;
+    }
+}

@@ -1,5 +1,5 @@
 import { AudioManager } from "./audio.js";
-
+import { withAIFeedback } from "./ai-feedback.js?v=2";
 
 const API = "/api/spoken";
 const SAMPLE_RATE = 16000;
@@ -105,6 +105,27 @@ let taskIndexes = {
 
 let practiceSource = "personal";
 
+const lessonParams = new URLSearchParams(
+    window.location.search
+);
+
+const requestedLessonId =
+    lessonParams.get("lesson");
+
+const requestedTopicId =
+    lessonParams.get("topic");
+
+const requestedTaskIndex = Number(
+    lessonParams.get("task") ?? 0
+);
+
+const returnToLesson = document.getElementById(
+    "return-to-lesson"
+);
+
+let lessonTasks = [];
+let lessonTitle = "";
+
 let personalSuggestions = {
     shadowing: [],
     oral_response: [],
@@ -161,6 +182,13 @@ function getPersonalSuggestion() {
 
 function getTaskCount() {
     if (
+        practiceSource === "lesson" &&
+        lessonTasks.length
+    ) {
+        return lessonTasks.length;
+    }
+
+    if (
         practiceSource === "personal" &&
         personalSuggestions[mode].length
     ) {
@@ -172,6 +200,17 @@ function getTaskCount() {
 
 
 function getTask() {
+    if (
+        practiceSource === "lesson" &&
+        lessonTasks.length
+    ) {
+        return {
+            ...lessonTasks[
+                taskIndexes[mode]
+            ].task,
+        };
+    }
+
     const suggestion = getPersonalSuggestion();
 
     if (suggestion) {
@@ -185,20 +224,28 @@ function getTask() {
     if (mode === "shadowing") {
         return {
             exercise_type: mode,
+
             prompt_it: "Ascolta e ripeti la frase.",
+
             instruction_tr:
                 "Cümleyi dinle ve doğal bir şekilde tekrar et.",
+
             reference_text_it: text,
+
             topic_id: null,
         };
     }
 
     return {
         exercise_type: mode,
+
         prompt_it: text,
+
         instruction_tr:
             "Soruyu doğal şekilde İtalyanca cevapla.",
+
         reference_text_it: null,
+
         topic_id: null,
     };
 }
@@ -259,7 +306,14 @@ function updateControls() {
     );
 
     for (const button of modeButtons) {
-        button.disabled = busy || unsaved;
+        button.disabled = (
+            busy ||
+            unsaved ||
+            (
+                practiceSource === "lesson" &&
+                button.dataset.mode !== "oral_response"
+            )
+        );
 
         button.classList.toggle(
             "active",
@@ -287,6 +341,26 @@ function updateControls() {
 
     for (const button of elements.history.querySelectorAll("button")) {
         button.disabled = busy || unsaved;
+    }
+    const lessonOption = elements.source.querySelector(
+        'option[value="lesson"]'
+    );
+
+    if (lessonOption) {
+        lessonOption.disabled =
+            mode !== "oral_response";
+    }
+
+    if (returnToLesson) {
+        const unavailable = busy || unsaved;
+
+        returnToLesson.setAttribute(
+            "aria-disabled",
+            String(unavailable)
+        );
+
+        returnToLesson.tabIndex =
+            unavailable ? -1 : 0;
     }
 }
 
@@ -316,9 +390,14 @@ function clearResult() {
 function renderTask() {
     const shadowing = mode === "shadowing";
 
-    elements.title.textContent = shadowing
-        ? "Shadowing"
-        : "Risposta libera";
+    const fromLesson =
+        practiceSource === "lesson";
+
+    elements.title.textContent = fromLesson
+        ? "Pratica della lezione"
+        : shadowing
+            ? "Shadowing"
+            : "Risposta libera";
 
     elements.instruction.textContent = shadowing
         ? "Ascolta la frase e ripetila cercando di mantenere il ritmo e l'intonazione."
@@ -328,11 +407,14 @@ function renderTask() {
 
     const suggestion = getPersonalSuggestion();
 
-    const position = (
-        `${taskIndexes[mode] + 1} / ${getTaskCount()}`
-    );
+    const position =
+        `${taskIndexes[mode] + 1} / ${getTaskCount()}`;
 
-    if (suggestion) {
+    if (fromLesson) {
+        elements.suggestionInfo.textContent =
+            `${lessonTitle} · ${position}`;
+
+    } else if (suggestion) {
         const source = (
             SOURCE_LABELS[suggestion.source]
             ?? "Personalizzato"
@@ -877,11 +959,15 @@ async function reviewAttempt() {
     updateControls();
 
     try {
-        const record = await request(
-            `/attempts/${currentAttempt.attempt_id}/review`,
-            {
-                method: "POST",
-            }
+        const record = await withAIFeedback(
+            "spoken-review",
+            "Valutazione della risposta orale...",
+            () => request(
+                `/attempts/${currentAttempt.attempt_id}/review`,
+                {
+                    method: "POST",
+                }
+            )
         );
 
         currentReview = record;
@@ -1029,6 +1115,127 @@ async function loadHistory() {
         );
 
     } finally {
+        updateControls();
+    }
+}
+
+async function loadLessonTasks() {
+    if (
+        !requestedLessonId ||
+        !requestedTopicId
+    ) {
+        return false;
+    }
+
+    state = "loading";
+
+    setStatus(
+        "Caricamento della lezione..."
+    );
+
+    updateControls();
+
+    try {
+        const topic = encodeURIComponent(
+            requestedTopicId
+        );
+
+        const lesson = encodeURIComponent(
+            requestedLessonId
+        );
+
+        const response = await fetch(
+            `/api/lessons/topics/${topic}/${lesson}`,
+            {
+                cache: "no-store",
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "Lezione non disponibile"
+            );
+        }
+
+        const data = await response.json();
+
+        if (
+            data.lesson_id !== requestedLessonId ||
+            data.context.topic_id !== requestedTopicId
+        ) {
+            throw new Error(
+                "Lezione non valida"
+            );
+        }
+
+        const tasks =
+            data.content.speaking_tasks_it ?? [];
+
+        lessonTasks = tasks
+            .map((prompt, index) => ({
+                prompt,
+                index,
+            }))
+            .filter(item =>
+                typeof item.prompt === "string" &&
+                item.prompt.trim().length > 0 &&
+                item.prompt.trim().length <= 500
+            )
+            .map(item => ({
+                index: item.index,
+                task: {
+                    exercise_type: "oral_response",
+
+                    prompt_it: item.prompt.trim(),
+
+                    instruction_tr:
+                        "Ders konusuna uygun şekilde İtalyanca cevapla.",
+
+                    reference_text_it: null,
+
+                    topic_id: requestedTopicId,
+                },
+            }));
+
+        const selectedIndex = lessonTasks.findIndex(
+            item =>
+                item.index === requestedTaskIndex
+        );
+
+        if (selectedIndex === -1) {
+            throw new Error(
+                "Esercizio orale non disponibile"
+            );
+        }
+
+        lessonTitle = data.content.title_it;
+
+        mode = "oral_response";
+        practiceSource = "lesson";
+
+        taskIndexes.oral_response = selectedIndex;
+
+        const option = new Option(
+            "Dalla lezione",
+            "lesson"
+        );
+
+        elements.source.appendChild(option);
+        elements.source.value = "lesson";
+
+        return true;
+
+    } catch (error) {
+        console.error(error);
+
+        lessonTasks = [];
+
+        practiceSource = "personal";
+
+        return false;
+
+    } finally {
+        state = "idle";
         updateControls();
     }
 }
@@ -1238,7 +1445,54 @@ window.addEventListener(
 );
 
 async function initialize() {
-    await refreshSuggestions();
+    const fromLesson = Boolean(
+        requestedTopicId &&
+        requestedLessonId
+    );
+
+    if (fromLesson) {
+        const params = new URLSearchParams({
+            topic: requestedTopicId,
+            lesson: requestedLessonId,
+            tab: "speaking",
+        });
+
+        if (returnToLesson) {
+            returnToLesson.href =
+                `/static/lessons.html?${params}`;
+
+            returnToLesson.hidden = false;
+
+            returnToLesson.addEventListener(
+                "click",
+                event => {
+                    if (
+                        state !== "idle" ||
+                        recordingBlob
+                    ) {
+                        event.preventDefault();
+                    }
+                }
+            );
+        }
+
+        const loaded = await loadLessonTasks();
+
+        if (loaded) {
+            renderTask();
+
+        } else {
+            await refreshSuggestions();
+
+            setStatus(
+                "Esercizio della lezione non disponibile. Sono mostrati altri suggerimenti."
+            );
+        }
+
+    } else {
+        await refreshSuggestions();
+    }
+
     await loadHistory();
 }
 

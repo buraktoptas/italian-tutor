@@ -324,3 +324,29 @@ footer {
         width: 100%;
     }
 }
+.lesson-return {
+    display: inline-flex;
+
+    align-items: center;
+
+    margin-top: 12px;
+    padding: 10px 16px;
+
+    background: var(--primary-light);
+    color: var(--primary);
+
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.lesson-return[hidden] {
+    display: none !important;
+}
+
+.lesson-return[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

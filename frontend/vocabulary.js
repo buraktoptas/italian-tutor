@@ -1,3 +1,5 @@
+import { withAIFeedback } from "./ai-feedback.js";
+
 const API_BASE = "/api/vocabulary";
 
 const byId = (id) => document.getElementById(id);
@@ -825,10 +827,14 @@ async function saveAutomaticWord() {
     let result;
 
     try {
-        result = await send(
-            "/enrich",
-            "POST",
-            { expression }
+        result = await withAIFeedback(
+            "vocabulary-enrichment",
+            `Preparazione di «${expression}»...`,
+            () => send(
+                "/enrich",
+                "POST",
+                { expression }
+            )
         );
 
     } finally {

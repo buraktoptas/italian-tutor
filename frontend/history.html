@@ -3,60 +3,40 @@
 <head>
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1"
-    >
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <title>Cronologia - Italian Tutor</title>
+    <meta name="theme-color" content="#205b46">
+
+    <title>Cronologia | Italian Tutor</title>
 
     <link rel="stylesheet" href="/static/styles.css">
-    <link rel="stylesheet" href="/static/history.css">
+    <link rel="stylesheet" href="/static/app-shell.css">
+    <link rel="stylesheet" href="/static/history.css?v=3">
 </head>
 
-<body>
-    <main class="app">
-        <header>
-            <h1>Italian Tutor</h1>
-            <p>Il tuo assistente personale di italiano</p>
-        </header>
+<body class="history-page">
 
-        <nav class="main-nav" aria-label="Navigazione">
-            <a href="/">Conversazione</a>
+    <header id="app-shell"></header>
 
-            <a
-                href="/static/history.html"
-                class="active"
-                aria-current="page"
-            >
-                Cronologia
-            </a>
-            <a href="/static/daily.html">Oggi</a>
-            <a href="/static/pronunciation.html">
-                Pronuncia
-            </a>
-            <a href="/static/lessons.html">
-                Lezioni
-            </a>
-            <a href="/static/vocabulary.html">
-                Vocabolario
-            </a>
-            <a href="/static/speaking.html">
-                Produzione orale
-            </a>
-            <a href="/static/progress.html">Progressi</a>
-        </nav>
+    <main class="app history-main">
 
-        <section class="history-panel">
+        <section id="history-list-view"
+                 class="history-panel">
+
             <div class="history-heading">
-                <h2>Le tue conversazioni</h2>
 
-                <button id="refresh-button" type="button">
+                <h1>Le tue conversazioni</h1>
+
+                <button id="refresh-button"
+                        type="button">
                     Aggiorna
                 </button>
+
             </div>
 
             <div class="history-stats">
+
                 <div class="history-stat">
                     <span>Sessioni</span>
                     <strong id="total-sessions">—</strong>
@@ -71,23 +51,45 @@
                     <span>Durata media</span>
                     <strong id="average-duration">—</strong>
                 </div>
+
             </div>
 
-            <p id="history-status" role="status">
+            <p id="history-status"
+               role="status">
                 Caricamento...
             </p>
 
             <div id="session-list"></div>
+
         </section>
 
-        <footer>
-            Italian Tutor · Versione di sviluppo
-        </footer>
+        <section id="history-detail-view"
+                 class="history-panel"
+                 hidden>
+
+            <button id="back-to-history"
+                    class="history-back"
+                    type="button">
+                ← Torna alle conversazioni
+            </button>
+
+            <div id="history-detail-content"></div>
+
+        </section>
+
     </main>
 
-    <script
-        type="module"
-        src="/static/history.js"
-    ></script>
+    <footer>
+        Italian Tutor
+    </footer>
+
+    <script type="module"
+            src="/static/history.js?v=3">
+    </script>
+
+    <script type="module"
+            src="/static/app-shell.js">
+    </script>
+
 </body>
 </html>

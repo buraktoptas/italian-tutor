@@ -1,20 +1,29 @@
+import { withAIFeedback } from "./ai-feedback.js?v=2";
 const API_BASE = "/api/lessons";
 
 const elements = {
     workspace: document.getElementById("lesson-workspace"),
     status: document.getElementById("page-status"),
 
+    catalog: document.getElementById("catalog-view"),
+
     topicCount: document.getElementById("topic-count"),
     savedCount: document.getElementById("saved-count"),
+
     conversationLevel: document.getElementById(
         "conversation-level"
     ),
+
     recommendedCount: document.getElementById(
         "recommended-count"
     ),
 
     recommendations: document.getElementById(
         "recommended-topics"
+    ),
+
+    toggleRecommendations: document.getElementById(
+        "toggle-recommendations"
     ),
 
     topicSearch: document.getElementById("topic-search"),
@@ -24,14 +33,23 @@ const elements = {
     filteredCount: document.getElementById("filtered-count"),
     topicList: document.getElementById("topic-list"),
 
+    pagination: document.getElementById("pagination"),
+    previousPage: document.getElementById("previous-page"),
+    nextPage: document.getElementById("next-page"),
+    pageNumber: document.getElementById("page-number"),
+
     lessonView: document.getElementById("lesson-view"),
     lessonTitle: document.getElementById("lesson-title"),
     lessonSubtitle: document.getElementById("lesson-subtitle"),
     lessonInfo: document.getElementById("lesson-info"),
     lessonVersion: document.getElementById("lesson-version"),
+
     regenerate: document.getElementById("regenerate-lesson"),
     closeLesson: document.getElementById("close-lesson"),
+
     lessonContent: document.getElementById("lesson-content"),
+    lessonExamples: document.getElementById("lesson-examples"),
+    lessonSpeaking: document.getElementById("lesson-speaking"),
 
     progress: document.getElementById("exercise-progress"),
     exerciseList: document.getElementById("exercise-list"),
@@ -76,6 +94,14 @@ let plan = null;
 let currentLesson = null;
 
 let busy = false;
+
+const PAGE_SIZE = 12;
+
+let topicPage = 1;
+let activeTab = "theory";
+let catalogScroll = 0;
+let showAllRecommendations = false;
+let pendingRoute = false;
 
 const latestAttempts = new Map();
 
@@ -175,6 +201,12 @@ async function run(action) {
         busy = false;
 
         elements.workspace.disabled = false;
+
+        if (pendingRoute) {
+            pendingRoute = false;
+
+            void run(restoreRoute);
+        }
     }
 }
 
@@ -373,34 +405,24 @@ function createTopicCard(
 
 
 function renderTopics() {
-    const search = (
-        elements.topicSearch.value
-            .trim()
-            .toLowerCase()
-    );
+    const search = elements.topicSearch.value
+        .trim()
+        .toLowerCase();
 
     const group = elements.groupFilter.value;
-
     const level = elements.levelFilter.value;
-
     const savedOnly = elements.savedOnly.checked;
 
-    const filtered = topics.filter((topic) => {
+    const filtered = topics.filter(topic => {
         if (group && topic.group !== group) {
             return false;
         }
 
-        if (
-            level &&
-            topic.introduced_level !== level
-        ) {
+        if (level && topic.introduced_level !== level) {
             return false;
         }
 
-        if (
-            savedOnly &&
-            !topic.lesson.available
-        ) {
+        if (savedOnly && !topic.lesson.available) {
             return false;
         }
 
@@ -413,31 +435,52 @@ function renderTopics() {
             topic.name_tr,
             topic.description,
             topic.topic_id,
-        ].some((value) =>
-            value?.toLowerCase().includes(search)
+        ].some(value =>
+            typeof value === "string" &&
+            value.toLowerCase().includes(search)
         );
     });
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filtered.length / PAGE_SIZE)
+    );
+
+    topicPage = Math.max(
+        1,
+        Math.min(topicPage, totalPages)
+    );
+
+    const start = (topicPage - 1) * PAGE_SIZE;
+
+    const end = Math.min(
+        start + PAGE_SIZE,
+        filtered.length
+    );
 
     elements.topicList.replaceChildren();
 
     elements.filteredCount.textContent =
-        `${filtered.length} / ${topics.length} argomenti`;
+        filtered.length
+            ? `${start + 1}–${end} di ${filtered.length} argomenti`
+            : "Nessun argomento trovato";
 
-    for (const topic of filtered) {
+    for (const topic of filtered.slice(start, end)) {
         elements.topicList.appendChild(
             createTopicCard(topic)
         );
     }
 
-    if (!filtered.length) {
-        elements.topicList.appendChild(
-            element(
-                "p",
-                "Nessun argomento trovato.",
-                "muted"
-            )
-        );
-    }
+    elements.pagination.hidden = totalPages <= 1;
+
+    elements.pageNumber.textContent =
+        `${topicPage} / ${totalPages}`;
+
+    elements.previousPage.disabled =
+        topicPage <= 1;
+
+    elements.nextPage.disabled =
+        topicPage >= totalPages;
 }
 
 
@@ -480,27 +523,30 @@ function renderGroupFilter() {
 function renderRecommendations() {
     elements.recommendations.replaceChildren();
 
-    const priorities = plan?.priorities ?? [];
+    const priorities = (plan?.priorities ?? [])
+        .map(recommendation => ({
+            recommendation,
+            topic: topics.find(
+                item =>
+                    item.topic_id === recommendation.topic_id
+            ),
+        }))
+        .filter(item => item.topic);
 
-    for (const recommendation of priorities) {
-        const topic = topics.find(
-            (item) =>
-                item.topic_id === recommendation.topic_id
-        );
+    const visible = showAllRecommendations
+        ? priorities
+        : priorities.slice(0, 3);
 
-        if (!topic) {
-            continue;
-        }
-
+    for (const item of visible) {
         elements.recommendations.appendChild(
             createTopicCard(
-                topic,
-                recommendation
+                item.topic,
+                item.recommendation
             )
         );
     }
 
-    if (!elements.recommendations.children.length) {
+    if (!visible.length) {
         elements.recommendations.appendChild(
             element(
                 "p",
@@ -509,6 +555,14 @@ function renderRecommendations() {
             )
         );
     }
+
+    elements.toggleRecommendations.hidden =
+        priorities.length <= 3;
+
+    elements.toggleRecommendations.textContent =
+        showAllRecommendations
+            ? "Mostra meno"
+            : "Mostra tutte";
 }
 
 
@@ -570,16 +624,28 @@ async function generateLesson(
         "Generazione della lezione. Attendi..."
     );
 
-    const lesson = await post(
-        `${topicPath(topicId)}/generate`,
-        {
-            force,
-        }
+    const lesson = await withAIFeedback(
+        "lesson-generation",
+        "Preparazione della lezione...",
+        () => post(
+            `${topicPath(topicId)}/generate`,
+            { force }
+        )
     );
 
     await openLesson(lesson);
 
-    await refreshCatalog();
+    try {
+        await refreshCatalog();
+
+    } catch (error) {
+        setStatus(
+            `Lezione salvata. Catalogo non aggiornato: ${error.message}`,
+            "error"
+        );
+
+        return;
+    }
 
     setStatus(
         "Lezione disponibile.",
@@ -588,13 +654,18 @@ async function generateLesson(
 }
 
 
-async function openLesson(lesson) {
+async function openLesson(
+    lesson,
+    updateRoute = true
+) {
+    const fromCatalog = currentLesson === null;
+
     const path = lessonPath(lesson);
 
     const [
         attempts,
         progress,
-        history,
+        historyRecords,
     ] = await Promise.all([
         request(`${path}/attempts`),
         request(`${path}/progress`),
@@ -602,6 +673,14 @@ async function openLesson(lesson) {
             `${topicPath(lesson.context.topic_id)}/history`
         ),
     ]);
+
+    if (pendingRoute) {
+        return;
+    }
+
+    if (fromCatalog) {
+        catalogScroll = window.scrollY;
+    }
 
     currentLesson = lesson;
 
@@ -616,18 +695,54 @@ async function openLesson(lesson) {
     }
 
     renderLesson();
-
-    renderHistory(history);
-
+    renderHistory(historyRecords);
     renderProgress(progress);
-
     renderExercises();
 
+    // Hide the catalog and display the lesson.
+    elements.catalog.hidden = true;
     elements.lessonView.hidden = false;
 
-    elements.lessonView.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
+    setLessonTab(
+        fromCatalog ? "theory" : activeTab
+    );
+
+    if (updateRoute) {
+        const url = new URL(window.location.href);
+
+        url.searchParams.set(
+            "topic",
+            lesson.context.topic_id
+        );
+
+        url.searchParams.set(
+            "lesson",
+            lesson.lesson_id
+        );
+
+        const state = {
+            lessonFromCatalog:
+                fromCatalog ||
+                Boolean(history.state?.lessonFromCatalog),
+        };
+
+        if (fromCatalog) {
+            history.pushState(state, "", url);
+        } else {
+            history.replaceState(state, "", url);
+        }
+    }
+
+    document.title =
+        `${lesson.content.title_it} | Italian Tutor`;
+
+    elements.lessonTitle.focus({
+        preventScroll: true,
+    });
+
+    window.scrollTo({
+        top: 0,
+        behavior: "auto",
     });
 }
 
@@ -805,10 +920,95 @@ function renderCommonMistakes(mistakes) {
     elements.lessonContent.appendChild(block);
 }
 
+function setLessonTab(tab) {
+    activeTab = tab;
+
+    for (const button of document.querySelectorAll(
+        "[data-lesson-tab]"
+    )) {
+        button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.lessonTab === tab)
+        );
+    }
+
+    for (const panel of document.querySelectorAll(
+        "[data-lesson-panel]"
+    )) {
+        panel.hidden =
+            panel.dataset.lessonPanel !== tab;
+    }
+}
+
+
+function renderInto(target, callback) {
+    const start =
+        elements.lessonContent.children.length;
+
+    callback();
+
+    const created = Array.from(
+        elements.lessonContent.children
+    ).slice(start);
+
+    target.append(...created);
+}
+
+function renderLessonSpeaking() {
+    elements.lessonSpeaking.replaceChildren();
+
+    const lesson = currentLesson;
+
+    const tasks =
+        lesson.content.speaking_tasks_it ?? [];
+
+    if (!tasks.length) {
+        elements.lessonSpeaking.appendChild(
+            element(
+                "p",
+                "Nessun esercizio orale disponibile.",
+                "muted"
+            )
+        );
+
+        return;
+    }
+
+    tasks.forEach((task, index) => {
+        const card = element(
+            "article",
+            null,
+            "example-card"
+        );
+
+        card.appendChild(
+            element("p", task)
+        );
+
+        const start = button(
+            "🎙 Rispondi a voce",
+            () => {
+                const params = new URLSearchParams({
+                    mode: "oral_response",
+                    topic: lesson.context.topic_id,
+                    lesson: lesson.lesson_id,
+                    task: String(index),
+                });
+
+                window.location.href =
+                    `/static/speaking.html?${params}`;
+            },
+            "primary"
+        );
+
+        card.appendChild(start);
+
+        elements.lessonSpeaking.appendChild(card);
+    });
+}
 
 function renderLesson() {
     const lesson = currentLesson;
-
     const content = lesson.content;
 
     elements.lessonTitle.textContent =
@@ -817,20 +1017,22 @@ function renderLesson() {
     elements.lessonSubtitle.textContent =
         content.title_tr;
 
-    const personalized = lesson.context.personalized
-        ? "Personalizzata"
-        : "Lezione generale";
+    const personalized =
+        lesson.context.personalized
+            ? "Personalizzata"
+            : "Lezione generale";
 
     elements.lessonInfo.textContent =
-        `${personalized} · `
-        + `${formatDate(lesson.created_at)} · `
-        + lesson.model;
+        `${personalized} · ` +
+        `${formatDate(lesson.created_at)} · ` +
+        lesson.model;
 
     elements.lessonContent.replaceChildren();
+    elements.lessonExamples.replaceChildren();
+    elements.lessonSpeaking.replaceChildren();
 
-    renderPersonalErrors(
-        lesson.context
-    );
+
+    // TEORIA
 
     renderTextBlock(
         "Introduzione",
@@ -857,23 +1059,31 @@ function renderLesson() {
         content.daily_usage_tr
     );
 
-    renderCommonMistakes(
-        content.common_mistakes
-    );
-
-    renderExamples(
-        content.examples
-    );
-
-    renderListBlock(
-        "Pratica orale",
-        content.speaking_tasks_it
-    );
-
     renderTextBlock(
         "Riepilogo",
         content.summary_tr
     );
+
+
+    // ESEMPI
+
+    renderInto(
+        elements.lessonExamples,
+        () => {
+            renderPersonalErrors(lesson.context);
+
+            renderCommonMistakes(
+                content.common_mistakes
+            );
+
+            renderExamples(content.examples);
+        }
+    );
+
+
+    // PARLA
+
+    renderLessonSpeaking();
 }
 
 
@@ -1308,11 +1518,13 @@ async function reviewAnswer(attempt) {
         + `${encodeURIComponent(attempt.attempt_id)}/review`
     );
 
-    const updated = await request(
-        path,
-        {
-            method: "POST",
-        }
+    const updated = await withAIFeedback(
+        "written-review",
+        "Verifica della risposta con IA...",
+        () => request(
+            path,
+            { method: "POST" }
+        )
     );
 
     latestAttempts.set(
@@ -1347,37 +1559,173 @@ async function reviewAnswer(attempt) {
 // EVENTS
 // ---------------------------------------------------------
 
+function showCatalog() {
+    currentLesson = null;
+
+    latestAttempts.clear();
+    drafts.clear();
+
+    elements.lessonView.hidden = true;
+    elements.catalog.hidden = false;
+
+    document.title = "Lezioni | Italian Tutor";
+
+    window.scrollTo({
+        top: catalogScroll,
+        behavior: "auto",
+    });
+}
+
+
+async function restoreRoute() {
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const topicId = params.get("topic");
+    const lessonId = params.get("lesson");
+
+    if (!topicId) {
+        showCatalog();
+        return;
+    }
+
+    if (
+        currentLesson?.context.topic_id === topicId &&
+        currentLesson.lesson_id === lessonId
+    ) {
+        return;
+    }
+
+    const version = lessonId
+        ? encodeURIComponent(lessonId)
+        : "latest";
+
+    const lesson = await request(
+        `${topicPath(topicId)}/${version}`
+    );
+
+    await openLesson(lesson, false);
+
+    if (
+        params.get("tab") === "speaking"
+    ) {
+        setLessonTab("speaking");
+    }
+}
+
+
+function resetFilters() {
+    topicPage = 1;
+    renderTopics();
+}
+
+
 elements.topicSearch.addEventListener(
     "input",
-    renderTopics
+    resetFilters
 );
 
 elements.groupFilter.addEventListener(
     "change",
-    renderTopics
+    resetFilters
 );
 
 elements.levelFilter.addEventListener(
     "change",
-    renderTopics
+    resetFilters
 );
 
 elements.savedOnly.addEventListener(
     "change",
-    renderTopics
+    resetFilters
 );
+
+
+function changeTopicPage(delta) {
+    topicPage += delta;
+
+    renderTopics();
+
+    document.getElementById(
+        "catalog-panel"
+    ).scrollIntoView({
+        block: "start",
+        behavior: "auto",
+    });
+}
+
+
+elements.previousPage.addEventListener(
+    "click",
+    () => changeTopicPage(-1)
+);
+
+elements.nextPage.addEventListener(
+    "click",
+    () => changeTopicPage(1)
+);
+
+
+elements.toggleRecommendations.addEventListener(
+    "click",
+    () => {
+        showAllRecommendations =
+            !showAllRecommendations;
+
+        renderRecommendations();
+    }
+);
+
+
+for (const tab of document.querySelectorAll(
+    "[data-lesson-tab]"
+)) {
+    tab.addEventListener(
+        "click",
+        () => setLessonTab(
+            tab.dataset.lessonTab
+        )
+    );
+}
 
 
 elements.closeLesson.addEventListener(
     "click",
     () => {
-        currentLesson = null;
+        if (busy) {
+            return;
+        }
 
-        latestAttempts.clear();
+        if (history.state?.lessonFromCatalog) {
+            history.back();
+            return;
+        }
 
-        drafts.clear();
+        const url = new URL(
+            window.location.href
+        );
 
-        elements.lessonView.hidden = true;
+        url.searchParams.delete("topic");
+        url.searchParams.delete("lesson");
+        url.searchParams.delete("tab");
+
+        history.replaceState(null, "", url);
+
+        showCatalog();
+    }
+);
+
+
+window.addEventListener(
+    "popstate",
+    () => {
+        if (busy) {
+            pendingRoute = true;
+            return;
+        }
+
+        void run(restoreRoute);
     }
 );
 
@@ -1414,9 +1762,9 @@ elements.regenerate.addEventListener(
         }
 
         const confirmed = window.confirm(
-            "Generare una nuova versione? "
-            + "Questa operazione utilizza l'API Gemini. "
-            + "Le versioni precedenti saranno conservate."
+            "Generare una nuova versione? " +
+            "Questa operazione utilizza l'API Gemini. " +
+            "Le versioni precedenti saranno conservate."
         );
 
         if (!confirmed) {
@@ -1427,13 +1775,13 @@ elements.regenerate.addEventListener(
             currentLesson.context.topic_id;
 
         void run(
-            () => generateLesson(
-                topicId,
-                true
-            )
+            () => generateLesson(topicId, true)
         );
     }
 );
 
 
-run(refreshCatalog);
+void run(async () => {
+    await refreshCatalog();
+    await restoreRoute();
+});

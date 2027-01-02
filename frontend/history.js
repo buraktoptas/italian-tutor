@@ -1,11 +1,30 @@
 import {
     getAnalysisStatus,
     renderAnalysisPanel,
-} from "./history-analysis.js";
+    setAnalysisView,
+} from "./history-analysis.js?v=3";
 
 const sessionList = document.getElementById("session-list");
 const historyStatus = document.getElementById("history-status");
 const refreshButton = document.getElementById("refresh-button");
+
+const historyListView = document.getElementById(
+    "history-list-view"
+);
+
+const historyDetailView = document.getElementById(
+    "history-detail-view"
+);
+
+const historyDetailContent = document.getElementById(
+    "history-detail-content"
+);
+
+const backToHistory = document.getElementById(
+    "back-to-history"
+);
+
+let activeHistoryCard = null;
 
 const statusLabels = {
     completed: "Completata",
@@ -362,11 +381,8 @@ async function loadSessionDetails(sessionId, container) {
 
 function createSessionCard(session) {
     let currentSession = session;
-
-    let selectedTab = "analysis";
-
+    let selectedTab = "overview";
     let analysisKey = null;
-
     let recordingKey = null;
 
     const card = createElement(
@@ -379,10 +395,7 @@ function createSessionCard(session) {
         "session-heading"
     );
 
-    const date = createElement(
-        "h3",
-        null
-    );
+    const date = createElement("h3");
 
     const status = createElement(
         "span",
@@ -404,15 +417,10 @@ function createSessionCard(session) {
     const detailsButton = createElement(
         "button",
         "details-button",
-        "Visualizza dettagli"
+        "Apri conversazione →"
     );
 
     detailsButton.type = "button";
-
-    detailsButton.setAttribute(
-        "aria-expanded",
-        "false"
-    );
 
     const details = createElement(
         "div",
@@ -421,30 +429,56 @@ function createSessionCard(session) {
 
     details.hidden = true;
 
+    const detailHeading = createElement(
+        "div",
+        "history-detail-heading"
+    );
+
+    const detailDate = createElement("h2");
+
+    detailDate.tabIndex = -1;
+
+    const detailDescription = createElement(
+        "p",
+        "history-muted"
+    );
+
+    const detailStatus = createElement(
+        "p",
+        "analysis-status"
+    );
+
+    detailStatus.setAttribute(
+        "aria-live",
+        "polite"
+    );
+
+    detailHeading.append(
+        detailDate,
+        detailDescription,
+        detailStatus
+    );
+
     const tabs = createElement(
         "div",
         "history-tabs"
     );
 
-    const analysisTab = createElement(
-        "button",
-        "active",
-        "Analisi"
+    tabs.setAttribute("role", "group");
+
+    tabs.setAttribute(
+        "aria-label",
+        "Sezioni della conversazione"
     );
 
-    const recordingsTab = createElement(
-        "button",
-        null,
-        "Trascrizione e audio"
-    );
-
-    analysisTab.type = "button";
-    recordingsTab.type = "button";
-
-    tabs.append(
-        analysisTab,
-        recordingsTab
-    );
+    const tabNames = {
+        overview: "Sintesi",
+        skills: "Competenze",
+        corrections: "Correzioni",
+        vocabulary: "Vocabolario",
+        goals: "Obiettivi",
+        recordings: "Trascrizione",
+    };
 
     const analysisPanel = createElement(
         "div",
@@ -458,7 +492,28 @@ function createSessionCard(session) {
 
     recordingsPanel.hidden = true;
 
+    for (const [key, label] of Object.entries(tabNames)) {
+        const tab = createElement(
+            "button",
+            null,
+            label
+        );
+
+        tab.type = "button";
+
+        tab.dataset.tab = key;
+
+        tab.addEventListener("click", () => {
+            selectedTab = key;
+
+            void renderSelectedTab();
+        });
+
+        tabs.append(tab);
+    }
+
     details.append(
+        detailHeading,
         tabs,
         analysisPanel,
         recordingsPanel
@@ -467,9 +522,7 @@ function createSessionCard(session) {
     function pauseAudio() {
         recordingsPanel.querySelectorAll(
             "audio"
-        ).forEach(
-            audio => audio.pause()
-        );
+        ).forEach(audio => audio.pause());
     }
 
     async function renderSelectedTab() {
@@ -477,35 +530,25 @@ function createSessionCard(session) {
             return;
         }
 
-        const showingAnalysis = (
-            selectedTab === "analysis"
+        const showingRecordings = (
+            selectedTab === "recordings"
         );
 
-        analysisPanel.hidden = !showingAnalysis;
+        analysisPanel.hidden = showingRecordings;
+        recordingsPanel.hidden = !showingRecordings;
 
-        recordingsPanel.hidden = showingAnalysis;
+        tabs.querySelectorAll("button").forEach(tab => {
+            const active = tab.dataset.tab === selectedTab;
 
-        analysisTab.classList.toggle(
-            "active",
-            showingAnalysis
-        );
+            tab.classList.toggle("active", active);
 
-        recordingsTab.classList.toggle(
-            "active",
-            !showingAnalysis
-        );
+            tab.setAttribute(
+                "aria-pressed",
+                String(active)
+            );
+        });
 
-        analysisTab.setAttribute(
-            "aria-pressed",
-            String(showingAnalysis)
-        );
-
-        recordingsTab.setAttribute(
-            "aria-pressed",
-            String(!showingAnalysis)
-        );
-
-        if (showingAnalysis) {
+        if (!showingRecordings) {
             pauseAudio();
 
             const key = JSON.stringify([
@@ -519,25 +562,37 @@ function createSessionCard(session) {
             ]);
 
             if (analysisKey === key) {
+                setAnalysisView(
+                    analysisPanel.firstElementChild,
+                    selectedTab
+                );
+
                 return;
             }
 
             analysisKey = key;
 
-            const content = createElement(
-                "div",
-                null
-            );
+            const content = createElement("div");
 
-            analysisPanel.replaceChildren(
-                content
-            );
+            content.dataset.analysisView = selectedTab;
+
+            analysisPanel.replaceChildren(content);
 
             await renderAnalysisPanel(
                 currentSession,
                 content,
                 loadSessions
             );
+
+            if (
+                analysisPanel.firstElementChild === content &&
+                selectedTab !== "recordings"
+            ) {
+                setAnalysisView(
+                    content,
+                    selectedTab
+                );
+            }
 
         } else {
             const key = currentSession.status;
@@ -548,14 +603,9 @@ function createSessionCard(session) {
 
             recordingKey = key;
 
-            const content = createElement(
-                "div",
-                null
-            );
+            const content = createElement("div");
 
-            recordingsPanel.replaceChildren(
-                content
-            );
+            recordingsPanel.replaceChildren(content);
 
             const loaded = await loadSessionDetails(
                 currentSession.session_id,
@@ -571,100 +621,112 @@ function createSessionCard(session) {
         }
     }
 
-    analysisTab.addEventListener(
-        "click",
-        () => {
-            selectedTab = "analysis";
-
-            void renderSelectedTab();
-        }
-    );
-
-    recordingsTab.addEventListener(
-        "click",
-        () => {
-            selectedTab = "recordings";
-
-            void renderSelectedTab();
-        }
-    );
-
-    detailsButton.addEventListener(
-        "click",
-        () => {
-            if (!details.hidden) {
-                details.hidden = true;
-
-                pauseAudio();
-
-                detailsButton.textContent =
-                    "Visualizza dettagli";
-
-            } else {
-                details.hidden = false;
-
-                detailsButton.textContent =
-                    "Nascondi dettagli";
-
-                void renderSelectedTab();
-            }
-
-            detailsButton.setAttribute(
-                "aria-expanded",
-                String(!details.hidden)
-            );
-        }
-    );
-
     function update(newSession) {
         currentSession = newSession;
 
-        date.textContent = formatDate(
+        const dateLabel = formatDate(
             currentSession.started_at
         );
 
-        status.textContent = (
+        date.textContent = dateLabel;
+
+        status.textContent =
             statusLabels[currentSession.status]
-            ?? "Stato sconosciuto"
-        );
+            ?? "Stato sconosciuto";
 
         status.dataset.status =
             currentSession.status;
 
-        const mode = (
+        const mode =
             modeLabels[currentSession.mode]
-            ?? "Conversazione"
-        );
+            ?? "Conversazione";
 
-        const duration = (
+        const duration =
             currentSession.duration_seconds == null
                 ? "—"
                 : formatDuration(
                     currentSession.duration_seconds
-                )
-        );
+                );
 
-        description.textContent = (
-            `${mode} · ${duration}`
-        );
+        description.textContent =
+            `${mode} · ${duration}`;
 
-        analysis.textContent = getAnalysisStatus(
+        const analysisLabel = getAnalysisStatus(
             currentSession
         );
 
-        analysis.dataset.status = (
-            currentSession.analysis_status
-        );
+        analysis.textContent = analysisLabel;
+
+        analysis.dataset.status =
+            currentSession.analysis_status;
+
+        detailDate.textContent = dateLabel;
+
+        detailDescription.textContent =
+            description.textContent;
+
+        detailStatus.textContent = analysisLabel;
+
+        detailStatus.dataset.status =
+            currentSession.analysis_status;
+
+        if (
+            currentSession.analysis_status === "processing"
+        ) {
+            detailStatus.textContent +=
+                " · Aggiornamento automatico";
+        }
 
         void renderSelectedTab();
     }
+
+    function open() {
+        selectedTab = "overview";
+
+        details.hidden = false;
+
+        historyDetailContent.replaceChildren(details);
+
+        detailDate.focus({
+            preventScroll: true,
+        });
+
+        void renderSelectedTab();
+    }
+
+    function close() {
+        details.hidden = true;
+
+        pauseAudio();
+
+        details.remove();
+    }
+
+    detailsButton.addEventListener("click", () => {
+        const url = new URL(window.location.href);
+
+        url.searchParams.set(
+            "session",
+            currentSession.session_id
+        );
+
+        window.history.pushState(
+            {
+                ...window.history.state,
+                italianTutorHistoryDetail: true,
+            },
+            "",
+            url
+        );
+
+        syncHistoryRoute();
+    });
 
     card.append(
         heading,
         description,
         analysis,
-        detailsButton,
-        details
+        detailsButton
     );
 
     update(session);
@@ -672,11 +734,90 @@ function createSessionCard(session) {
     return {
         element: card,
         update,
+        open,
+        close,
     };
 }
 
 
 const sessionCards = new Map();
+
+function syncHistoryRoute() {
+    const sessionId = new URLSearchParams(
+        window.location.search
+    ).get("session");
+
+    const target = sessionId
+        ? sessionCards.get(sessionId)
+        : null;
+
+    if (!target) {
+        const wasOpen = activeHistoryCard !== null;
+
+        if (activeHistoryCard) {
+            activeHistoryCard.close();
+            activeHistoryCard = null;
+        }
+
+        historyDetailView.hidden = true;
+        historyListView.hidden = false;
+
+        historyDetailContent.replaceChildren();
+
+        if (sessionId) {
+            historyStatus.hidden = false;
+
+            historyStatus.textContent =
+                "Conversazione non trovata.";
+        }
+
+        if (wasOpen) {
+            window.scrollTo(0, 0);
+        }
+
+        return;
+    }
+
+    if (activeHistoryCard === target) {
+        return;
+    }
+
+    if (activeHistoryCard) {
+        activeHistoryCard.close();
+    }
+
+    activeHistoryCard = target;
+
+    historyListView.hidden = true;
+    historyDetailView.hidden = false;
+
+    target.open();
+
+    window.scrollTo(0, 0);
+}
+
+
+function returnToHistory() {
+    if (
+        window.history.state?.italianTutorHistoryDetail
+    ) {
+        window.history.back();
+
+        return;
+    }
+
+    const url = new URL(window.location.href);
+
+    url.searchParams.delete("session");
+
+    window.history.replaceState(
+        window.history.state,
+        "",
+        url
+    );
+
+    syncHistoryRoute();
+}
 
 let loadingSessions = false;
 
@@ -712,6 +853,8 @@ async function loadSessions() {
 
             historyStatus.textContent =
                 "Non hai ancora conversazioni salvate.";
+
+            syncHistoryRoute();
 
             return;
         }
@@ -758,7 +901,7 @@ async function loadSessions() {
                 );
             }
         });
-
+        syncHistoryRoute();
     } catch (error) {
         console.error(error);
 
@@ -778,6 +921,16 @@ async function loadSessions() {
 refreshButton.addEventListener(
     "click",
     loadSessions
+);
+
+backToHistory.addEventListener(
+    "click",
+    returnToHistory
+);
+
+window.addEventListener(
+    "popstate",
+    syncHistoryRoute
 );
 
 window.addEventListener(
@@ -803,7 +956,4 @@ setInterval(
     10000
 );
 
-
-refreshButton.addEventListener("click", loadSessions);
-
-window.addEventListener("pageshow", loadSessions);
+void loadSessions();

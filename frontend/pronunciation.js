@@ -1,5 +1,5 @@
 import { AudioManager } from "./audio.js";
-
+import { withAIFeedback } from "./ai-feedback.js";
 
 const SAMPLE_RATE = 16000;
 const MAX_RECORDING_SECONDS = 15;
@@ -1357,13 +1357,17 @@ async function reviewSelected() {
 
     try {
         if (ids.length === 1) {
-            const record = await request(
-                `/attempts/${
-                    encodeURIComponent(ids[0])
-                }/review`,
-                {
-                    method: "POST",
-                }
+            const record = await withAIFeedback(
+                "pronunciation-single",
+                "Valutazione della pronuncia...",
+                () => request(
+                    `/attempts/${
+                        encodeURIComponent(ids[0])
+                    }/review`,
+                    {
+                        method: "POST",
+                    }
+                )
             );
 
             renderReview(record);
@@ -1372,11 +1376,15 @@ async function reviewSelected() {
                 "La valutazione può provenire dalla cache.";
 
         } else {
-            const result = await post(
-                "/batch",
-                {
-                    attempt_ids: ids,
-                }
+            const result = await withAIFeedback(
+                `pronunciation-batch-${ids.length}`,
+                `Valutazione di ${ids.length} registrazioni...`,
+                () => post(
+                    "/batch",
+                    {
+                        attempt_ids: ids,
+                    }
+                )
             );
 
             for (const record of result.reviews) {

@@ -3,31 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <title>Produzione orale - Italian Tutor</title>
 
     <link rel="stylesheet"
           href="/static/speaking.css">
+    <link rel="stylesheet" href="/static/app-shell.css">
+    <link rel="stylesheet"
+        href="/static/ai-feedback.css">
 </head>
 
 <body>
-    <header class="site-header">
-        <h1>Italian Tutor</h1>
-        <p>Il tuo assistente personale di italiano</p>
-
-        <nav>
-            <a href="/">Conversazione</a>
-            <a href="/static/daily.html">Oggi</a>
-            <a href="/static/history.html">Cronologia</a>
-            <a href="/static/pronunciation.html">Pronuncia</a>
-            <a href="/static/lessons.html">Lezioni</a>
-            <a href="/static/vocabulary.html">Vocabolario</a>
-            <a href="/static/speaking.html"
-               class="active">Produzione orale</a>
-            <a href="/static/progress.html">Progressi</a>
-        </nav>
-    </header>
+    <header id="app-shell"></header>
 
     <main>
         <section class="page-heading">
@@ -38,6 +26,11 @@
                 di esprimerti spontaneamente.
             </p>
         </section>
+        <a id="return-to-lesson"
+        class="lesson-return"
+        hidden>
+            ← Torna alla lezione
+        </a>
 
         <section class="mode-grid">
             <button type="button"
@@ -188,5 +181,6 @@
 
     <script type="module"
             src="/static/speaking.js"></script>
+    <script type="module" src="/static/app-shell.js"></script>
 </body>
 </html>

@@ -8,6 +8,13 @@ const timerText = document.getElementById("timer");
 const transcript = document.getElementById("transcript");
 const usageText = document.getElementById("usage");
 const voiceIndicator = document.getElementById("voice-indicator");
+const connectionFeedback = document.getElementById(
+    "connection-feedback"
+);
+
+const connectionDetail = document.getElementById(
+    "connection-detail"
+);
 
 const audio = new AudioManager();
 
@@ -17,7 +24,8 @@ let timer = null;
 let startTime = null;
 let stopping = false;
 let maxSessionSeconds = 1800;
-
+let connectionTimer = null;
+let connectionStartedAt = null;
 const currentMessages = {
     user: null,
     assistant: null,
@@ -27,6 +35,61 @@ const currentMessages = {
 function setStatus(text, active = false) {
     statusText.textContent = text;
     voiceIndicator.classList.toggle("active", active);
+}
+
+function hideConnectionFeedback() {
+    clearInterval(connectionTimer);
+
+    connectionTimer = null;
+    connectionStartedAt = null;
+
+    connectionFeedback.hidden = true;
+    connectionDetail.textContent = "";
+}
+
+
+function showConnectionFeedback(stage = "connection") {
+    hideConnectionFeedback();
+
+    connectionStartedAt = performance.now();
+
+    connectionFeedback.hidden = false;
+
+    function updateConnectionFeedback() {
+        const elapsed = Math.floor(
+            (performance.now() - connectionStartedAt)
+            / 1000
+        );
+
+        let message;
+
+        if (stage === "microphone") {
+            message =
+                "In attesa dell'accesso al microfono.";
+
+        } else if (elapsed < 10) {
+            message =
+                "Preparazione della conversazione...";
+
+        } else if (elapsed < 30) {
+            message =
+                "Connessione al tutor in corso...";
+
+        } else {
+            message =
+                "La connessione richiede più tempo del previsto.";
+        }
+
+        connectionDetail.textContent =
+            `${message} · ${elapsed} s`;
+    }
+
+    updateConnectionFeedback();
+
+    connectionTimer = setInterval(
+        updateConnectionFeedback,
+        1000
+    );
 }
 
 
@@ -221,12 +284,20 @@ function handleMessage(event) {
 
     switch (message.type) {
         case "connected":
+            hideConnectionFeedback();
+
+            if (connected) {
+                break;
+            }
+
             connected = true;
 
             startTime = Date.now();
+
             timer = setInterval(updateTimer, 1000);
 
             setStatus("Conversazione in corso", true);
+
             stopButton.disabled = false;
             break;
 
@@ -281,6 +352,8 @@ async function startConversation() {
 
     setStatus("Accesso al microfono...");
 
+    showConnectionFeedback("microphone");
+
     try {
         await audio.start((data) => {
             if (
@@ -303,6 +376,8 @@ async function startConversation() {
         connection.binaryType = "arraybuffer";
 
         setStatus("Connessione al tutor...");
+
+        showConnectionFeedback("connection");
 
         connection.onmessage = (event) => {
             if (socket === connection) {
@@ -341,7 +416,8 @@ async function stopConversation(
 
     stopping = true;
     connected = false;
-
+    hideConnectionFeedback();
+    
     startButton.disabled = true;
     stopButton.disabled = true;
 

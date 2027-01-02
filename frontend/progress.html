@@ -4,9 +4,15 @@
     <meta charset="UTF-8">
 
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color"
+          content="#205b46">
 
     <title>I tuoi progressi - Italian Tutor</title>
+
+    <link rel="stylesheet"
+          href="/static/app-shell.css">
 
     <link rel="stylesheet"
           href="/static/daily.css">
@@ -16,39 +22,18 @@
 </head>
 
 <body>
-    <header class="site-header">
-        <h1>Italian Tutor</h1>
-        <p>Il tuo assistente personale di italiano</p>
+    <header id="app-shell"></header>
 
-        <nav>
-            <a href="/static/daily.html">Oggi</a>
+    <main class="progress-page">
 
-            <a href="/">Conversazione</a>
-
-            <a href="/static/history.html">Cronologia</a>
-
-            <a href="/static/pronunciation.html">Pronuncia</a>
-
-            <a href="/static/lessons.html">Lezioni</a>
-
-            <a href="/static/vocabulary.html">Vocabolario</a>
-
-            <a href="/static/speaking.html">Produzione orale</a>
-
-            <a href="/static/progress.html"
-               class="active">Progressi</a>
-        </nav>
-    </header>
-
-    <main>
         <section class="page-heading">
             <div>
-                <h2>I tuoi progressi</h2>
-
+                <h1>I tuoi progressi</h1>
                 <p id="updated-at"></p>
             </div>
 
-            <button id="refresh-button">
+            <button id="refresh-button"
+                    type="button">
                 Aggiorna
             </button>
         </section>
@@ -60,14 +45,57 @@
 
         <div id="dashboard" hidden>
 
-            <section id="overview"
-                     class="metric-grid"></section>
+            <div class="progress-tabs"
+                 role="group"
+                 aria-label="Sezioni dei progressi">
 
-            <section class="progress-panel">
+                <button type="button"
+                        data-progress-tab="overview"
+                        aria-pressed="true">
+                    Sintesi
+                </button>
+
+                <button type="button"
+                        data-progress-tab="skills"
+                        aria-pressed="false">
+                    Livello
+                </button>
+
+                <button type="button"
+                        data-progress-tab="map"
+                        aria-pressed="false">
+                    Mappa
+                </button>
+
+                <button type="button"
+                        data-progress-tab="pronunciation"
+                        aria-pressed="false">
+                    Pronuncia
+                </button>
+
+                <button type="button"
+                        data-progress-tab="practice"
+                        aria-pressed="false">
+                    Pratica
+                </button>
+            </div>
+
+
+            <!-- SINTESI -->
+
+            <section id="overview"
+                     data-progress-panel="overview"
+                     class="metric-grid">
+            </section>
+
+            <section class="progress-panel"
+                     data-progress-panel="overview">
+
                 <div class="section-header">
                     <h2>Attività di studio</h2>
 
                     <div class="period-selector">
+
                         <button data-period="7"
                                 class="active">
                             7 giorni
@@ -80,6 +108,7 @@
                         <button data-period="90">
                             90 giorni
                         </button>
+
                     </div>
                 </div>
 
@@ -102,10 +131,17 @@
                     <div id="daily-activity-table"
                          class="table-container"></div>
                 </details>
+
             </section>
 
-            <section class="progress-panel">
-                <h2>Livello e competenze linguistiche</h2>
+
+            <!-- LIVELLO -->
+
+            <section class="progress-panel"
+                     data-progress-panel="skills"
+                     hidden>
+
+                <h2>Livello e competenze</h2>
 
                 <div id="cefr-overall"></div>
 
@@ -117,9 +153,16 @@
                     analizzate e non costituiscono
                     una certificazione CEFR.
                 </p>
+
             </section>
 
-            <section class="progress-panel">
+
+            <!-- MAPPA -->
+
+            <section class="progress-panel"
+                     data-progress-panel="map"
+                     hidden>
+
                 <h2>Mappa di apprendimento</h2>
 
                 <div id="mastery-summary"></div>
@@ -129,7 +172,9 @@
                 <div id="trend-summary"
                      class="metric-grid"></div>
 
-                <div class="filters">
+                <div class="filters"
+                     id="map-filters">
+
                     <input id="topic-search"
                            type="search"
                            placeholder="Cerca un argomento..."
@@ -169,6 +214,7 @@
                         <option value="strong">
                             Solidi
                         </option>
+
                     </select>
 
                     <select id="topic-group"
@@ -177,6 +223,7 @@
                         <option value="all">
                             Tutte le categorie
                         </option>
+
                     </select>
 
                     <select id="topic-level"
@@ -189,44 +236,84 @@
                         <option value="B2">B2</option>
                         <option value="C1">C1</option>
                         <option value="C2">C2</option>
+
                     </select>
                 </div>
 
                 <p id="topic-count"
-                   class="footnote"></p>
+                   class="footnote"
+                   aria-live="polite"></p>
 
                 <div id="topic-list"></div>
+
+                <div id="map-pagination"
+                     class="map-pagination"
+                     aria-label="Pagine degli argomenti"
+                     hidden>
+
+                    <button id="map-previous"
+                            type="button">
+                        ‹ Indietro
+                    </button>
+
+                    <span id="map-page-number"
+                          aria-live="polite"></span>
+
+                    <button id="map-next"
+                            type="button">
+                        Avanti ›
+                    </button>
+
+                </div>
+
             </section>
 
-            <section class="progress-panel">
+
+            <!-- PRONUNCIA -->
+
+            <section class="progress-panel"
+                     data-progress-panel="pronunciation"
+                     hidden>
+
                 <h2>Pronuncia</h2>
 
                 <div id="pronunciation-metrics"
                      class="metric-grid"></div>
 
-                <h3>Confronto delle registrazioni</h3>
-
-                <div id="pronunciation-table"
-                     class="table-container"></div>
-
                 <h3>Suoni da esercitare</h3>
 
                 <div id="pronunciation-topics"></div>
 
-                <p class="footnote">
-                    Le differenze di punteggio tra
-                    registrazioni sono indicative.
-                    Non rappresentano necessariamente
-                    un miglioramento o un peggioramento.
-                </p>
+                <details class="progress-details">
+                    <summary>
+                        Confronto delle registrazioni
+                    </summary>
+
+                    <div id="pronunciation-table"
+                         class="table-container"></div>
+
+                    <p class="footnote">
+                        Le differenze di punteggio sono
+                        indicative e non rappresentano
+                        necessariamente un miglioramento
+                        o un peggioramento.
+                    </p>
+                </details>
 
                 <a class="task-link"
                    href="/static/pronunciation.html">
                     Allenati
                 </a>
+
             </section>
 
-            <section class="progress-panel">
+
+            <!-- PRATICA -->
+
+            <section class="progress-panel"
+                     data-progress-panel="practice"
+                     hidden>
+
                 <h2>Vocabolario</h2>
 
                 <div id="vocabulary-metrics"
@@ -236,26 +323,48 @@
                    href="/static/vocabulary.html">
                     Ripassa il vocabolario
                 </a>
+
             </section>
 
-            <section class="progress-panel">
+            <section class="progress-panel"
+                     data-progress-panel="practice"
+                     hidden>
+
                 <h2>Produzione orale</h2>
 
-                <h3>Shadowing</h3>
+                <details class="progress-details">
+                    <summary>Shadowing</summary>
 
-                <div id="shadowing-history"
-                     class="table-container"></div>
+                    <div id="shadowing-history"
+                         class="table-container"></div>
+                </details>
 
-                <h3>Risposta libera</h3>
+                <a class="practice-link"
+                   href="/static/speaking.html?mode=shadowing">
+                    Allenati con lo shadowing →
+                </a>
 
-                <div id="oral-history"
-                     class="table-container"></div>
+                <details class="progress-details">
+                    <summary>Risposta libera</summary>
+
+                    <div id="oral-history"
+                         class="table-container"></div>
+                </details>
+
+                <a class="practice-link"
+                   href="/static/speaking.html?mode=oral_response">
+                    Allenati a parlare →
+                </a>
 
                 <p class="footnote">
                     Ultime 20 valutazioni disponibili
                     per ciascuna modalità.
                 </p>
+
             </section>
+
+
+            <!-- WARNINGS -->
 
             <section id="warnings-panel"
                      class="warnings"
@@ -264,15 +373,20 @@
                 <h3>Avvisi</h3>
 
                 <ul id="warnings-list"></ul>
+
             </section>
+
         </div>
     </main>
 
     <footer>
-        Italian Tutor · Versione di sviluppo
+        Italian Tutor
     </footer>
 
     <script type="module"
-            src="/static/progress.js"></script>
+            src="/static/app-shell.js"></script>
+
+    <script type="module"
+            src="/static/progress.js?v=2"></script>
 </body>
 </html>

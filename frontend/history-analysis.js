@@ -703,6 +703,31 @@ function renderMetrics(metrics) {
     return block.details;
 }
 
+export function setAnalysisView(container, view) {
+    if (!container) {
+        return;
+    }
+
+    container.dataset.analysisView = view;
+
+    container.querySelectorAll(
+        ":scope > [data-analysis-view]"
+    ).forEach(panel => {
+        panel.hidden =
+            panel.dataset.analysisView !== view;
+    });
+}
+
+
+function createAnalysisView(name, ...children) {
+    const panel = el("section");
+
+    panel.dataset.analysisView = name;
+
+    panel.append(...children);
+
+    return panel;
+}
 
 function renderRecord(container, data) {
     container.replaceChildren();
@@ -768,15 +793,34 @@ function renderRecord(container, data) {
         item => item.category !== "pronunciation"
     );
 
-    container.append(
+    const overviewView = createAnalysisView(
+        "overview",
         overview,
+        renderMetrics(
+            assessment.fluency_metrics
+        )
+    );
 
-        renderSkills(assessment),
+    const skills = renderSkills(assessment);
 
-        renderMistakes(
-            language,
-            "Errori e suggerimenti linguistici"
-        ),
+    skills.open = true;
+
+    const skillsView = createAnalysisView(
+        "skills",
+        skills
+    );
+
+    const mistakesBlock = renderMistakes(
+        language,
+        "Errori e suggerimenti linguistici"
+    );
+
+    mistakesBlock.open = true;
+
+    const correctionsView = createAnalysisView(
+        "corrections",
+
+        mistakesBlock,
 
         renderMistakes(
             pronunciation,
@@ -789,19 +833,38 @@ function renderRecord(container, data) {
 
         renderCorrectUsages(
             result.correct_usages || []
-        ),
-
-        renderVocabulary(
-            result.vocabulary_suggestions || []
-        ),
-
-        renderTopicStatistics(record),
-
-        renderPriorities(result),
-
-        renderMetrics(
-            assessment.fluency_metrics
         )
+    );
+
+    const vocabularyBlock = renderVocabulary(
+        result.vocabulary_suggestions || []
+    );
+
+    vocabularyBlock.open = true;
+
+    const vocabularyView = createAnalysisView(
+        "vocabulary",
+        vocabularyBlock
+    );
+
+    const priorities = renderPriorities(result);
+
+    priorities.open = true;
+
+    const goalsView = createAnalysisView(
+        "goals",
+
+        priorities,
+
+        renderTopicStatistics(record)
+    );
+
+    container.append(
+        overviewView,
+        skillsView,
+        correctionsView,
+        vocabularyView,
+        goalsView
     );
 
     const metadata = section(
@@ -846,7 +909,12 @@ function renderRecord(container, data) {
         "non una certificazione linguistica."
     );
 
-    container.append(metadata.details);
+    overviewView.append(metadata.details);
+
+    setAnalysisView(
+        container,
+        container.dataset.analysisView || "overview"
+    );
 }
 
 
